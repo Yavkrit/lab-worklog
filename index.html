@@ -48,6 +48,21 @@ main{max-width:1320px;margin:0 auto;padding:18px 24px 40px}
 .day.now{box-shadow:0 0 0 2px var(--blue) inset}
 .day.fut{opacity:.92}
 .day.prejoin{opacity:.4}
+.day.saved .dd::after{content:' \2713';color:var(--ok);font-weight:700}
+.viewsw{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+#t-week.sheet .wonly{display:none!important}#t-week:not(.sheet) #sheet{display:none}
+.sheetwrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+table.ts{border-collapse:collapse;width:100%;min-width:900px;font-size:13px}
+.ts th,.ts td{border-bottom:1px solid var(--line);padding:6px;text-align:center;vertical-align:top}
+.ts thead th{background:var(--soft);color:var(--navy)}
+.ts th.wk{text-align:left;white-space:nowrap;color:var(--navy)}.ts th.wk small{display:block;color:var(--muted);font-weight:400}
+.ts td.sc{background:var(--sb);border-left:3px solid var(--sc);min-width:92px}
+.ts td.sc.now{outline:2px solid var(--blue);outline-offset:-2px}.ts td.prejoin{opacity:.4}
+.ts .sd{font-weight:600;color:var(--sc);text-align:left;font-size:12px}
+.ts select.ss{width:100%;font-size:12px;padding:2px;margin:3px 0}
+.ts input.sh{width:100%;font-size:12px;padding:2px 4px;text-align:right;box-sizing:border-box}
+.ts td.r{text-align:right;white-space:nowrap}.ts .sub{color:var(--ok);font-weight:600;display:block;margin-bottom:4px}
+.ts .sOpen{font-size:12px;padding:3px 8px}
 .issues{background:#fdecea;border:1px solid #f1b8b2;border-radius:8px;padding:10px 14px;margin:10px 0}.issues ul{margin:6px 0 0 18px;padding:0}.issues a{color:var(--bad);cursor:pointer;text-decoration:underline}.okline{color:var(--ok);font-size:13px}
 .dh{display:flex;justify-content:space-between;align-items:baseline}
 .dh .dn{font-weight:600}.dh .dd{color:var(--muted);font-size:12.5px}
@@ -64,7 +79,7 @@ main{max-width:1320px;margin:0 auto;padding:18px 24px 40px}
 /* status colours: whole block tinted */
 .st-P{--sb:#e7f4eb;--sc:#2e7d4f}.st-H{--sb:#fff3d1;--sc:#a67c00}.st-F{--sb:#dff2ef;--sc:#00796b}
 .st-L{--sb:#e4eefa;--sc:#1d6fb8}.st-R{--sb:#fbe8f1;--sc:#ad2f6e}.st-U{--sb:#fde9da;--sc:#c25a12}
-.st-A{--sb:#fbe3e1;--sc:#b3261e}.st-G{--sb:#efe6fa;--sc:#6a3fb0}.st-O{--sb:#eceff3;--sc:#7d8696}.st-N{--sb:#fff;--sc:#c2c8d4}
+.st-A{--sb:#fbe3e1;--sc:#b3261e}.st-G{--sb:#efe6fa;--sc:#6a3fb0}.st-O{--sb:#eceff3;--sc:#7d8696}.st-N{--sb:#fff;--sc:#c2c8d4}.st-X{--sb:#e3f0fb;--sc:#1d6fb8}
 .week .day,.cal .cell{background:var(--sb);border-color:color-mix(in srgb,var(--sc) 30%,#fff);border-top-color:var(--sc)}
 .cal .cell{border-left-color:var(--sc);border-top-color:color-mix(in srgb,var(--sc) 30%,#fff)}
 .week .day.st-N,.cal .cell.st-N{border-style:dashed}
@@ -160,18 +175,20 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--ink);font-size:15px
 <main>
 <!-- WEEK -->
 <section id="t-week" class="tab on">
+  <div class="viewsw"><span class="hint">View:</span><button id="vSheet">Timesheet — all weeks</button><button id="vWeek">Week with notes</button></div>
   <div id="remind" class="note" hidden></div>
-  <div class="bar">
+  <div class="bar wonly">
     <div class="grp"><button id="wPrev" title="Previous week (Alt+←)">‹</button><button id="wToday">This week</button><button id="wNext" title="Next week (Alt+→)">›</button><input type="date" id="wPick" aria-label="Go to date"></div>
     <h2 id="wTitle"></h2>
     <div class="grp"><button id="wFill" title="Unfilled Mon–Fri up to today → Present">Mark weekdays present</button><button id="wNotes">Open all notes</button></div>
   </div>
-  <div id="week" class="week"></div>
+  <div id="week" class="week wonly"></div>
+  <div id="sheet" class="sheetwrap"></div>
   <div class="legend" data-legend></div>
-  <div class="sum" id="wSum"></div>
-  <div class="card"><label for="wFind">Weekly findings / outcomes</label><textarea id="wFind" rows="4" placeholder="Key results, observations, problems faced, decisions taken this week…"></textarea></div>
+  <div class="sum wonly" id="wSum"></div>
+  <div class="card wonly"><label for="wFind">Weekly findings / outcomes</label><textarea id="wFind" rows="4" placeholder="Key results, observations, problems faced, decisions taken this week…"></textarea></div>
   <div id="wIssues" class="issues" hidden></div>
-  <div class="actbar"><span class="st" id="wState"></span><div class="grp" style="width:auto"><button id="wSave">Save</button><button id="wSubmit" class="pri">Submit week to guide</button></div></div>
+  <div class="actbar wonly"><span class="st" id="wState"></span><div class="grp" style="width:auto"><button id="wSave">Save</button><button id="wSubmit" class="pri">Submit week to guide</button></div></div>
 </section>
 <!-- MONTH -->
 <section id="t-month" class="tab">
@@ -194,8 +211,8 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--ink);font-size:15px
       <label>Month<input type="month" id="sMonth"></label>
       <label>Monthly salary / stipend (₹)<input type="number" id="sSal" min="0" step="1" data-p="salary"></label>
       <label>Standard hours per working day<input type="number" id="sHpd" min="1" max="12" step="0.5" data-p="hpd"></label>
-      <label>Saturday / Sunday / holiday work rate (× normal hourly rate)<input type="number" id="sMult" min="0" max="3" step="0.25" data-p="mult"></label>
-      <label class="chk"><input type="checkbox" id="sOT" data-p="ot"> Pay weekday hours beyond the standard day</label>
+      <label>Value of Sat / Sun / holiday hours (× normal hourly rate, for your record)<input type="number" id="sMult" min="0" max="3" step="0.25" data-p="mult"></label>
+      <input type="checkbox" id="sOT" data-p="ot" hidden>
       <label class="chk"><input type="checkbox" id="sProj" checked> Count upcoming (not yet filled) days as present</label>
       <p class="hint">Working days = Mon–Fri minus institute holidays. Rate per hour = salary ÷ working days ÷ hours per day. Paid leave counts as a full day.</p>
     </div>
@@ -255,7 +272,7 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--ink);font-size:15px
     <p class="hint">Data lives in this browser. Take a backup every month, or connect the lab server for automatic copies.</p>
   </div>
 </section>
-<p class="foot">Work Log v1.4 · developed at CSIR-CSIO for lab use · works offline · signed-in logs are backed up to the lab server</p>
+<p class="foot">Work Log v1.5 · developed at CSIR-CSIO for lab use · works offline · signed-in logs are backed up to the lab server</p>
 </main>
 <div id="login" class="login" hidden><div class="lcard">
   <div class="lbrand"><img src="assets/logo_csir_csio.png" alt="CSIR-CSIO" onerror="this.remove()"><img src="assets/logo_acsir.png" alt="AcSIR" class="acsir" onerror="this.remove()"></div>
@@ -275,8 +292,8 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--ink);font-size:15px
 const KEY='csio.worklog.v1',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MFULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const ST={'':{t:'— not filled —',c:'·'},P:{t:'Present',c:'P'},H:{t:'Half day',c:'½'},F:{t:'Field / conference / WFH',c:'F'},L:{t:'Leave (paid)',c:'L'},R:{t:'Restricted holiday (RH)',c:'RH'},U:{t:'Leave (unpaid)',c:'UL'},A:{t:'Absent',c:'A'},G:{t:'Holiday',c:'Hol'},O:{t:'Weekly off',c:'Off'}};
-const ORDER=['','P','H','F','L','R','U','A','G','O'];
+const ST={'':{t:'— not filled —',c:'·'},P:{t:'Present',c:'P'},H:{t:'Half day',c:'½'},F:{t:'Field / conference / WFH',c:'F'},L:{t:'Leave (paid)',c:'L'},R:{t:'Restricted holiday (RH)',c:'RH'},U:{t:'Leave (unpaid)',c:'UL'},A:{t:'Absent',c:'A'},G:{t:'Holiday',c:'Hol'},O:{t:'Weekly off',c:'Off'},X:{t:'Extra work (Sat/Sun/holiday)',c:'+W'}};
+const ORDER=['','P','H','F','X','L','R','U','A','G','O'];
 const ICON='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 1.5h7l3 3v10H3z"/><path d="M10 1.5v3h3M5.5 7.5h5M5.5 10h5M5.5 12.5h3"/></svg>';
 
 /* ---------- state ---------- */
@@ -310,7 +327,7 @@ const hpd=()=>+S.profile.hpd>0?+S.profile.hpd:8;
 const isWE=k=>{const g=parse(k).getDay();return g===0||g===6};
 const stOf=k=>{const r=S.days[k];if(r&&r.s)return r.s;return isWE(k)?'O':HOL[k]?'G':''};
 const isOff=k=>isWE(k)||!!HOL[k]||stOf(k)==='G';
-const defH=s=>s==='P'||s==='F'?hpd():s==='H'?hpd()/2:0;
+const defH=s=>s==='P'||s==='F'||s==='X'?hpd():s==='H'?hpd()/2:0;
 const hrsOf=k=>{const r=S.days[k];if(r&&r.h!=null&&r.h!=='')return+r.h||0;return defH(stOf(k))};
 const pre=k=>!!S.profile.start&&k<S.profile.start;
 const rec=k=>S.days[k]||(S.days[k]={});
@@ -318,25 +335,25 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const num=(n,d=1)=>(Math.round(n*10**d)/10**d).toLocaleString('en-IN');
 const rs=n=>'₹ '+Math.round(n).toLocaleString('en-IN');
 
-function tally(keys){const t=today(),o={tot:0,wd:0,we:0,work:0,att:0,leave:0,ul:0,abs:0,unf:0,offWorked:0};
+function tally(keys){const t=today(),o={tot:0,wd:0,we:0,work:0,att:0,leave:0,ul:0,abs:0,unf:0,offWorked:0,ext:0};
   keys.forEach(k=>{if(pre(k))return;const s=stOf(k),h=hrsOf(k);o.tot+=h;
-    if(isOff(k)){o.we+=h;if(h>0)o.offWorked++;return}
-    o.work++;o.wd+=h;
-    if(s==='P'||s==='F')o.att++;else if(s==='H')o.att+=.5;else if(s==='L'||s==='R')o.leave++;else if(s==='U')o.ul++;else if(s==='A')o.abs++;else if(!s&&k<=t)o.unf++});
+    if(isOff(k)){o.we+=h;o.ext+=h;if(h>0)o.offWorked++;return}
+    o.work++;o.wd+=h;o.ext+=Math.max(0,h-hpd());
+    if(s==='P'||s==='F'||s==='X')o.att++;else if(s==='H')o.att+=.5;else if(s==='L'||s==='R')o.leave++;else if(s==='U')o.ul++;else if(s==='A')o.abs++;else if(!s&&k<=t)o.unf++});
   o.exp=o.work*hpd();return o}
-function chips(o){return[['Total hours',num(o.tot)],['Weekday hours',num(o.wd)+' / '+num(o.exp)],['Sat/Sun/holiday hours',num(o.we)],['Attendance (days)',num(o.att)+' / '+o.work],['Paid leave / RH',o.leave],['Unpaid leave / absent',o.ul+o.abs,(o.ul+o.abs)?'bad':''],['Not filled yet',o.unf,o.unf?'warn':'']]
+function chips(o){return[['Total hours',num(o.tot)],['Weekday hours',num(o.wd)+' / '+num(o.exp)],['Sat/Sun/holiday hours',num(o.we)],['Extra hours (own choice)',num(o.ext)],['Attendance (days)',num(o.att)+' / '+o.work],['Paid leave / RH',o.leave],['Unpaid leave / absent',o.ul+o.abs,(o.ul+o.abs)?'bad':''],['Not filled yet',o.unf,o.unf?'warn':'']]
   .map(c=>`<div class="chip ${c[2]||''}"><b>${c[1]}</b><span>${c[0]}</span></div>`).join('')}
 
 /* ---------- week ---------- */
 let wk=monday(new Date()),allOpen=false;
-function dayCls(k){const t=today();return'day st-'+(stOf(k)||'N')+(isOff(k)?' off':'')+(k===t?' now':'')+(k>t?' fut':'')+(pre(k)?' prejoin':'')}
+function dayCls(k){const t=today();return'day st-'+(stOf(k)||'N')+(isOff(k)?' off':'')+(k===t?' now':'')+(k>t?' fut':'')+(pre(k)?' prejoin':'')+(S.days[k]&&S.days[k].u?' saved':'')}
 function pending(){const t=today(),y=parse(t),from=ymOf(new Date(y.getFullYear(),y.getMonth()-1,1))+'-01',o=[];for(let k=from;k<=t;k=add(k,1))if(!pre(k)&&!isOff(k)&&!stOf(k))o.push(k);return o}
 function remind(){const p=pending(),b=$('#remind');b.hidden=!p.length;if(!p.length)return;
   b.innerHTML=`<b>${p.length} working day${p.length>1?'s':''} not filled yet</b> (since ${fmtD(p[0])}). No problem — you can fill old days any time, even at month end. <button id="goFirst" style="margin-left:8px">Go to first one</button>`;
-  $('#goFirst').onclick=()=>{wk=monday(parse(p[0]));renderWeek()}}
+  $('#goFirst').onclick=()=>{wk=monday(parse(p[0]));if(S.view==='sheet')setView('week');else renderWeek()}}
 function renderWeek(){let h='';
   weekKeys(wk).forEach(k=>{const d=parse(k),r=S.days[k]||{},s=stOf(k),hr=hrsOf(k),pv=S.days[add(k,-1)],has=!!((r.done||'').trim()||(r.plan||'').trim());
-    h+=`<div class="${dayCls(k)}" data-k="${k}"><div class="dh"><span class="dn">${DN[d.getDay()]}</span><span class="dd">${fmtD(k)}</span></div>${isOff(k)&&hr>0?'<span class="xtra">+ extra work day</span>':''}${HOL[k]?`<div class="hol">${esc(HOL[k])}</div>`:''}
+    h+=`<div class="${dayCls(k)}" data-k="${k}"><div class="dh"><span class="dn">${DN[d.getDay()]}</span><span class="dd">${fmtD(k)}</span></div>${xtraTxt(k)?`<span class="xtra">${xtraTxt(k)}</span>`:''}${HOL[k]?`<div class="hol">${esc(HOL[k])}</div>`:''}
 <select class="s" aria-label="Status for ${k}">${ORDER.map(o=>`<option value="${o}"${o===s?' selected':''}>${ST[o].t}</option>`).join('')}</select>
 <div class="hrow"><input class="h" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="${hr||''}" placeholder="0" aria-label="Hours on ${k}"><span class="u">hrs</span><button class="nb${has?' has':''}" title="Notes — done today / plan for tomorrow" aria-expanded="${allOpen}">${ICON}</button></div>
 <div class="notes"${allOpen?'':' hidden'}><label>Done today</label><textarea class="d" rows="4" placeholder="${esc(pv&&pv.plan?'Planned: '+pv.plan:'What did you do today?')}">${esc(r.done||'')}</textarea><label>Plan for tomorrow</label><textarea class="p" rows="3" placeholder="What will you do next?">${esc(r.plan||'')}</textarea></div></div>`});
@@ -346,13 +363,14 @@ function renderWeek(){let h='';
 const weekSum=()=>{$('#wSum').innerHTML=chips(tally(weekKeys(wk)));clearTimeout(weekSum.t);weekSum.t=setTimeout(remind,400)};
 $('#week').addEventListener('change',e=>{if(!e.target.classList.contains('s'))return;const c=e.target.closest('.day'),k=c.dataset.k,r=rec(k),s=e.target.value;
   r.s=s;r.h=defH(s);r.u=Date.now();c.querySelector('.h').value=r.h||'';c.className=dayCls(k);badge(c,k);touch(k.slice(0,7));weekSum()});
-function badge(c,k){const b=c.querySelector('.xtra'),on=isOff(k)&&hrsOf(k)>0;if(on&&!b)c.querySelector('.dh').insertAdjacentHTML('afterend','<span class="xtra">+ extra work day</span>');if(!on&&b)b.remove()}
+function xtraTxt(k){const h=hrsOf(k);return isOff(k)?(h>0?'+ extra work day':''):(h>hpd()?'+ '+num(h-hpd())+' h extra':'')}
+function badge(c,k){const b=c.querySelector('.xtra'),x=xtraTxt(k);if(x&&!b)c.querySelector('.dh').insertAdjacentHTML('afterend','<span class="xtra">'+x+'</span>');else if(x&&b)b.textContent=x;else if(!x&&b)b.remove()}
 $('#week').addEventListener('input',e=>{const c=e.target.closest('.day');if(!c)return;const k=c.dataset.k,r=rec(k),cl=e.target.classList;
   if(cl.contains('h')){let v=e.target.value===''?0:+e.target.value;v=Math.max(0,Math.min(24,v||0));r.h=v;
     if(!r.s&&!isOff(k)&&v>0){r.s=v>=hpd()*.75?'P':'H';c.querySelector('.s').value=r.s;c.className=dayCls(k)}badge(c,k)}
   else if(cl.contains('d'))r.done=e.target.value;
   else if(cl.contains('p')){r.plan=e.target.value;const nx=c.nextElementSibling;if(nx)nx.querySelector('.d').placeholder=r.plan.trim()?'Planned: '+r.plan:'What did you do today?'}else return;
-  r.u=Date.now();c.querySelector('.nb').classList.toggle('has',!!((r.done||'').trim()||(r.plan||'').trim()));touch(k.slice(0,7));weekSum()});
+  r.u=Date.now();c.classList.add('saved');c.querySelector('.nb').classList.toggle('has',!!((r.done||'').trim()||(r.plan||'').trim()));touch(k.slice(0,7));weekSum()});
 $('#week').addEventListener('click',e=>{const b=e.target.closest('.nb');if(!b)return;const n=b.closest('.day').querySelector('.notes');n.hidden=!n.hidden;b.setAttribute('aria-expanded',!n.hidden);if(!n.hidden)n.querySelector('textarea').focus()});
 $('#wFind').addEventListener('input',e=>{(S.weeks[wk]||(S.weeks[wk]={})).find=e.target.value;S.weeks[wk].u=Date.now();touch(wk.slice(0,7))});
 $('#wPrev').onclick=()=>{wk=add(wk,-7);renderWeek()};$('#wNext').onclick=()=>{wk=add(wk,7);renderWeek()};
@@ -379,27 +397,29 @@ $('#mPick').onchange=e=>{if(e.target.value){mo=e.target.value;renderMonth()}};
 
 /* ---------- salary ---------- */
 function calc(ym,proj){const P=S.profile,H=hpd(),sal=+P.salary||0,mult=P.mult===''||isNaN(+P.mult)?1:+P.mult,t=today();
-  let W=0,cred=0,ot=0,we=0,unfPast=0,unfFut=0,pre_=0;const c={P:0,H:0,F:0,L:0,R:0,U:0,A:0};
+  let W=0,cred=0,ot=0,we=0,unfPast=0,unfFut=0,pre_=0,lost=0;const c={P:0,H:0,F:0,L:0,R:0,U:0,A:0,X:0};
   daysOfMonth(ym).forEach(k=>{const s=stOf(k),h=hrsOf(k);
-    if(isOff(k)){if(!pre(k))we+=h;return}
+    if(isOff(k)){if(!pre(k)){we+=h;if(s==='X')c.X++}return}
     W++;
     if(pre(k)){pre_++;return}
-    if(!s){if(k>t){unfFut++;if(proj)cred+=H}else unfPast++;return}
+    if(!s){if(k>t){unfFut++;if(proj)cred+=H}else{unfPast++;lost++}return}
     if(c[s]!=null)c[s]++;
-    if(s==='L'||s==='R')cred+=H;else if(s==='P'||s==='H'||s==='F'){cred+=Math.min(h,H);ot+=Math.max(0,h-H)}});
-  const day=W?sal/W:0,hr=day/H,base=cred*hr,ded=sal-base,otPay=P.ot?ot*hr:0,wePay=we*hr*mult;
-  return{sal,W,H,cred,ot,we,mult,day,hr,base,ded,otPay,wePay,net:base+otPay+wePay,unfPast,unfFut,c,proj,pre:pre_}}
-function salaryTable(r,ym){return`<table class="t"><tbody>
+    if(s==='U'||s==='A')lost++;
+    if(s==='L'||s==='R')cred+=H;else if(s==='P'||s==='H'||s==='F'||s==='X'){cred+=Math.min(h,H);ot+=Math.max(0,h-H)}});
+  const day=W?sal/W:0,hr=day/H,official=Math.max(0,sal-(lost+pre_)*day),byHours=cred*hr,extraH=ot+we,extraVal=ot*hr+we*hr*mult,honest=byHours+extraVal;
+  return{sal,W,H,cred,ot,we,mult,day,hr,official,byHours,extraH,extraVal,honest,gap:honest-official,lost,unfPast,unfFut,c,proj,pre:pre_,net:official}}
+function salaryTable(r,ym){const g=r.gap;return`<table class="t"><tbody>
 <tr><td>Monthly salary / stipend</td><td class="r">${rs(r.sal)}</td></tr>
 <tr><td>Working days in ${monthName(ym)} (Mon–Fri, excluding holidays)</td><td class="r">${r.W}</td></tr>
-${r.pre?`<tr><td>Working days before your start date (${fmtD(S.profile.start)}) — not paid</td><td class="r">${r.pre}</td></tr>`:''}
-<tr><td>Rate per day · per hour</td><td class="r">${rs(r.day)} · ${'₹ '+num(r.hr,2)}</td></tr>
-<tr><td>Hours credited (of ${num(r.W*r.H)} standard; paid leave counts full)</td><td class="r">${num(r.cred)}</td></tr>
-<tr><td>Deduction for ${num(r.W*r.H-r.cred)} hours not worked</td><td class="r minus">− ${rs(r.ded)}</td></tr>
-${S.profile.ot?`<tr><td>Weekday extra hours: ${num(r.ot)} h × hourly rate</td><td class="r plus">+ ${rs(r.otPay)}</td></tr>`:''}
-<tr><td>Sat / Sun / holiday work: ${num(r.we)} h × hourly rate × ${r.mult}</td><td class="r plus">+ ${rs(r.wePay)}</td></tr>
-<tr class="tot"><td>Salary earned (by hours)</td><td class="r">${rs(r.net)}</td></tr></tbody></table>
-<p class="hint">Days: Present ${r.c.P} · Half day ${r.c.H} · Field/WFH ${r.c.F} · Paid leave ${r.c.L} · RH ${r.c.R} · Unpaid leave ${r.c.U} · Absent ${r.c.A}${r.unfPast?` · <b style="color:var(--warn)">${r.unfPast} past weekday(s) not filled — counted as not worked</b>`:''}${r.unfFut?` · ${r.unfFut} upcoming day(s) ${r.proj?'counted as present':'not counted'}`:''}</p>`}
+${r.pre?`<tr><td>Working days before your start date (${fmtD(S.profile.start)}) — not paid</td><td class="r minus">− ${rs(r.pre*r.day)}</td></tr>`:''}
+<tr><td>Unpaid leave / absent / past days not filled: ${r.lost} day(s)</td><td class="r minus">− ${rs(r.lost*r.day)}</td></tr>
+<tr class="tot"><td>① Salary you actually get (official — counted by days)</td><td class="r">${rs(r.official)}</td></tr>
+<tr><td colspan="2" style="background:var(--soft);font-weight:600;color:var(--navy)">Your hours — for your own record (rate ${rs(r.day)}/day · ₹ ${num(r.hr,2)}/hour)</td></tr>
+<tr><td>Standard hours credited: ${num(r.cred)} of ${num((r.W-r.pre)*r.H)} (paid leave counts full)</td><td class="r">${rs(r.byHours)}</td></tr>
+<tr><td>Extra hours by your own choice: weekday ${num(r.ot)} h + Sat/Sun/holiday ${num(r.we)} h${r.mult!==1?' (× '+r.mult+')':''}</td><td class="r plus">+ ${rs(r.extraVal)}</td></tr>
+<tr class="tot"><td>② What your hours are worth</td><td class="r">${rs(r.honest)}</td></tr>
+<tr><td>${g>=0?'Extra work done but not paid (② − ①)':'Hours short of the standard (① − ②)'}</td><td class="r ${g>=0?'plus':'minus'}">${rs(Math.abs(g))}</td></tr></tbody></table>
+<p class="hint">Days: Present ${r.c.P} · Half day ${r.c.H} · Field/WFH ${r.c.F} · Extra work days ${r.c.X} · Paid leave ${r.c.L} · RH ${r.c.R} · Unpaid leave ${r.c.U} · Absent ${r.c.A}${r.unfPast?` · <b style="color:var(--warn)">${r.unfPast} past weekday(s) not filled — counted as not worked</b>`:''}${r.unfFut?` · ${r.unfFut} upcoming day(s) ${r.proj?'counted as present':'not counted'}`:''}</p>`}
 function renderSalary(){const P=S.profile;$('#sSal').value=P.salary;$('#sHpd').value=P.hpd;$('#sMult').value=P.mult;$('#sOT').checked=!!P.ot;if(!$('#sMonth').value)$('#sMonth').value=mo;
   renderSalaryOut()}
 ['#sMonth','#sProj'].forEach(s=>$(s).addEventListener('change',renderSalary));
@@ -434,7 +454,7 @@ function buildReport(){const P=S.profile,p=rPeriod(),wantSal=$('#rSal').checked;
   else{const wks=[...new Set(keys.map(k=>monday(parse(k))))].filter(w=>(S.weeks[w]||{}).find);
     if(wks.length){body+='<h3>Weekly findings</h3>'+wks.map(w=>`<p><b>Week of ${fmtD(w)}:</b></p><p class="pre">${esc(S.weeks[w].find)}</p>`).join('');txt.push('','WEEKLY FINDINGS:',...wks.map(w=>`Week of ${fmtD(w)}: ${S.weeks[w].find}`))}
     const f=(S.months[p.m]||{}).find;body+=`<h3>Monthly findings</h3><p class="pre">${f?esc(f):'—'}</p>`;txt.push('','MONTHLY FINDINGS:',f||'—');
-    if(wantSal&&+P.salary){const r=calc(p.m,false);body+='<h3>Salary by hours</h3>'+salaryTable(r,p.m);txt.push('',`Salary by hours: ${rs(r.net)} (of ${rs(r.sal)}; deduction ${rs(r.ded)}, weekend/holiday addition ${rs(r.wePay)})`)}}
+    if(wantSal&&+P.salary){const r=calc(p.m,false);body+='<h3>Salary by hours</h3>'+salaryTable(r,p.m);txt.push('',`Salary (official, by days): ${rs(r.official)} of ${rs(r.sal)} · value of hours worked ${rs(r.honest)} · extra hours ${num(r.extraH)} h`)}}
   const html=`<div class="rhead">${logos()}<div><h2>${title}</h2><p>${esc(P.name||'(name not set)')}${P.enrol?' · '+esc(P.enrol):''}${P.lab?' · '+esc(P.lab):''}</p><p>${esc(sub)}${P.guide?' · Guide: '+esc(P.guide):''}</p></div></div>${body}
 <div class="sig"><span>Student</span><span>Guide / Supervisor</span></div><p class="hint" style="margin-top:14px">Generated ${fmtL(today())} · CSIR-CSIO Work Log</p>`;
   return{html,text:txt.filter((l,i)=>l!==''||txt[i-1]!=='').join('\n'),subject:`${title} — ${P.name||''} — ${sub}`,keys}}
@@ -491,8 +511,25 @@ addEventListener('online',()=>schedSync());setInterval(()=>{if(Object.keys(S.dir
 /* ---------- shell ---------- */
 let tT=0;function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(tT);tT=setTimeout(()=>t.className='',3200)}
 function show(t){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
-  ({week:renderWeek,month:renderMonth,salary:renderSalary,reports:renderReport,settings:renderSettings})[t]()}
+  ({week:renderWeekTab,month:renderMonth,salary:renderSalary,reports:renderReport,settings:renderSettings})[t]()}
 $$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+const SH={'':'—',P:'Present',H:'Half day',F:'Field/WFH',X:'Extra work',L:'Leave',R:'RH',U:'Unpaid',A:'Absent',G:'Holiday',O:'Off'};
+function sheetWeeks(){const t=monday(new Date());let f=S.profile.start||Object.keys(S.days).filter(k=>S.days[k]&&S.days[k].u).sort()[0]||today();f=monday(parse(f));if(f>t)f=t;const o=[];for(let w=f;w<=t&&o.length<80;w=add(w,7))o.push(w);return o}
+function renderSheet(){const ws=sheetWeeks(),td=today();
+  let h='<table class="ts"><thead><tr><th>Week</th>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<th>${d}</th>`).join('')+'<th>Total h</th><th>Extra h</th><th>Guide</th></tr></thead><tbody>';
+  ws.forEach(w=>{const ks=weekKeys(w),o=tally(ks),sub=(S.weeks[w]||{}).sub;
+    h+=`<tr><th class="wk">${fmtD(w)}<small>Week ${isoWeek(w)}</small></th>`+ks.map(k=>{const s=stOf(k),hr=hrsOf(k),r=S.days[k]||{},n=(r.done||'').trim();
+      return`<td class="sc st-${s||'N'}${k===td?' now':''}${pre(k)?' prejoin':''}" data-k="${k}"><div class="sd">${parse(k).getDate()} ${MN[parse(k).getMonth()]}${n?' <span title="Notes written">✎</span>':''}${HOL[k]?' <span title="'+esc(HOL[k])+'">★</span>':''}</div><select class="ss" aria-label="Status ${k}">${ORDER.map(x=>`<option value="${x}"${x===s?' selected':''}>${SH[x]}</option>`).join('')}</select><input class="sh" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="${hr||''}" placeholder="0" aria-label="Hours ${k}"></td>`}).join('')+
+      `<td class="r"><b>${num(o.tot)}</b></td><td class="r">${o.ext?num(o.ext):''}</td><td>${sub?`<span class="sub">✓ Sent ${hm(sub)}</span>`:''}<button class="sOpen" data-w="${w}">${sub?'Open':'Notes &amp; submit'}</button></td></tr>`});
+  $('#sheet').innerHTML=h+'</tbody></table><p class="hint" style="padding:0 10px">Every change saves at once. A new row appears every Monday. ✎ = notes written · ★ = holiday. “Notes &amp; submit” opens that week to write Done today / Plan for tomorrow and send it to your guide.</p>';remind()}
+$('#sheet').addEventListener('change',e=>{const c=e.target.closest('.sc');if(!c)return;const k=c.dataset.k,r=rec(k),cl=e.target.classList;
+  if(cl.contains('ss')){r.s=e.target.value;r.h=defH(r.s)}
+  else if(cl.contains('sh')){let v=e.target.value===''?0:+e.target.value;v=Math.max(0,Math.min(24,v||0));r.h=v;if(!r.s&&!isOff(k)&&v>0)r.s=v>=hpd()*.75?'P':'H'}else return;
+  r.u=Date.now();touch(k.slice(0,7));const y=scrollY;renderSheet();scrollTo(0,y);toast('✓ Saved')});
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('.sOpen');if(!b)return;wk=b.dataset.w;allOpen=true;setView('week')});
+function setView(v){S.view=v;persist();renderWeekTab()}
+function renderWeekTab(){const sh=S.view==='sheet';$('#t-week').classList.toggle('sheet',sh);$('#vSheet').classList.toggle('pri',sh);$('#vWeek').classList.toggle('pri',!sh);if(sh)renderSheet();else renderWeek()}
+$('#vSheet').onclick=()=>setView('sheet');$('#vWeek').onclick=()=>setView('week');
 function renderSettings(){$$('#t-settings [data-p]').forEach(i=>{i.value=S.profile[i.dataset.p]??''});$('#pHol').value=S.holidays||'';$('#welcome').hidden=!!S.profile.name}
 const legend=ORDER.map(o=>`<span class="st-${o||'N'}"><i></i>${ST[o].t.replace('— not filled —','Not filled')}</span>`).join('');
 $$('[data-legend]').forEach(e=>e.innerHTML=legend);
@@ -508,7 +545,7 @@ async function saveNow(){persist();if(canSync()){try{await sync(true);toast('✓
 $('#wSave').onclick=saveNow;$('#mSave').onclick=saveNow;
 function problems(keys){const t=today(),o=[];keys.forEach(k=>{if(pre(k)||k>t)return;const r=S.days[k]||{},s=stOf(k),h=hrsOf(k);
   if(!isOff(k)&&!s)o.push([k,'status not filled']);
-  else if((s==='P'||s==='F'||s==='H')&&h<=0)o.push([k,'0 hours entered']);
+  else if((s==='P'||s==='F'||s==='H'||s==='X')&&h<=0)o.push([k,'0 hours entered']);
   if(h>16)o.push([k,'more than 16 hours']);
   if(h>0&&!(r.done||'').trim())o.push([k,'"Done today" note is empty']);});return o}
 function showIssues(box,list,what){const b=$(box);if(!list.length){b.hidden=true;return true}
