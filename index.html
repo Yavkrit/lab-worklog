@@ -278,7 +278,7 @@ const ICON='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wi
 function blank(){return{profile:{name:'',email:'',enrol:'',lab:'',guide:'',guideEmail:'',salary:'',hpd:8,mult:1,ot:false,syncUrl:'',token:'',pin:''},days:{},weeks:{},months:{},holidays:'',dirty:{},synced:0}}
 function load(){let d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}const b=blank();if(!d||typeof d!=='object')return b;const p=Object.assign(b.profile,d.profile||{});return Object.assign(b,d,{profile:p})}
 let S=load(),saveT=0;
-{const C=window.WORKLOG_CONFIG||{};if(C.syncUrl&&!S.profile.syncUrl)S.profile.syncUrl=C.syncUrl;if(C.token&&!S.profile.token)S.profile.token=C.token}
+{const C=window.WORKLOG_CONFIG||{};if(C.syncUrl&&!S.profile.syncUrl)S.profile.syncUrl=C.syncUrl;if(C.token&&!S.profile.token)S.profile.token=C.token;if(C.holidays&&!S.holidays)S.holidays=C.holidays}
 function persist(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S));const s=document.getElementById('saved');if(s)s.textContent='✓ Saved '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});updState()}catch(e){toast('Could not save — browser storage is full. Download a backup.',1)}}
 function touch(mk){if(mk)S.dirty[mk]=1;clearTimeout(saveT);saveT=setTimeout(persist,300);schedSync()}
 addEventListener('pagehide',persist);addEventListener('beforeunload',persist);
