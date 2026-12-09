@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lab Work Log — prototype</title>
+<title>Work Log — CSIR-CSIO</title>
 <meta name="theme-color" content="#1f2d6b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon-192.png">
@@ -13,6 +13,7 @@
 <style>
 :root{--ink:#1b2236;--navy:#1f2d6b;--blue:#1d6fb8;--line:#dfe3ea;--bg:#f5f6f8;--card:#fff;--muted:#68708a;--ok:#2e7d4f;--warn:#a86400;--bad:#b3261e;--soft:#eef2f8}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
@@ -22,7 +23,7 @@ button.pri:hover{background:#18245a}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 input,select,textarea{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
 textarea{width:100%;resize:vertical}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:#fff;border-top:4px solid var(--navy);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:14px}
 .brand img{height:42px}
 .brand img.acsir{height:30px}
@@ -105,6 +106,16 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--ink);font-size:15px
 .report td{font-size:12.5px}
 .sig{display:flex;justify-content:space-between;margin-top:46px;color:var(--muted);font-size:12.5px}
 .sig span{border-top:1px solid #999;padding-top:4px;min-width:200px;text-align:center}
+.login{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.lcard{background:#fff;border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:10px;padding:28px 28px 20px;width:100%;max-width:420px;box-shadow:0 6px 24px rgba(20,30,70,.08)}
+.lcard h2{margin:6px 0 2px;color:var(--navy);font-size:19px}
+.lcard label{display:flex;flex-direction:column;gap:4px;margin:12px 0;font-size:13px;color:var(--muted)}
+.lcard input{padding:10px;font-size:15px;color:var(--ink)}
+.lcard .pri{width:100%;padding:11px;font-size:15px;margin-top:6px}
+.lbrand{display:flex;gap:16px;align-items:center;margin-bottom:10px}.lbrand img{height:50px}.lbrand img.acsir{height:34px}
+.link{border:0;background:none;color:var(--blue);padding:6px 0;text-decoration:underline;cursor:pointer}
+.actbar{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:10px 14px;margin-top:12px;box-shadow:0 -2px 10px rgba(0,0,0,.05);z-index:4}
+.actbar .st{font-size:13px}.actbar .st b{color:var(--ok)}.actbar .st .sub{color:var(--navy);font-weight:600}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
 #toast.on{opacity:.95}#toast.bad{background:var(--bad)}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
@@ -135,10 +146,11 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--ink);font-size:15px
 <body>
 <header class="top">
   <div class="brand">
-    <img src="assets/icon-192.png" alt="" style="height:38px;border-radius:8px">
-    <div><h1>Daily Work Log &amp; Attendance</h1><p id="sub">Lab prototype</p></div>
+    <img src="assets/logo_csir_csio.png" alt="CSIR-CSIO" onerror="this.remove()">
+    <img src="assets/logo_acsir.png" alt="AcSIR" class="acsir" onerror="this.remove()">
+    <div><h1>Daily Work Log &amp; Attendance</h1><p id="sub">CSIR–Central Scientific Instruments Organisation, Chandigarh · AcSIR</p></div>
   </div>
-  <div class="who"><span id="whoName"></span><span id="syncDot" class="dot" title="Saved on this computer only"></span></div>
+  <div class="who"><span id="saved" style="font-size:12px;color:var(--ok)"></span><span id="whoName"></span><span id="syncDot" class="dot" title="Saved on this computer only"></span><button id="signOut" hidden style="padding:4px 10px;font-size:12.5px">Sign out</button></div>
 </header>
 <nav class="tabs" role="tablist">
   <button data-t="week" class="on">Week</button><button data-t="month">Month</button><button data-t="salary">Salary</button><button data-t="reports">Reports</button><button data-t="settings">Settings</button>
@@ -156,6 +168,7 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--ink);font-size:15px
   <div class="legend" data-legend></div>
   <div class="sum" id="wSum"></div>
   <div class="card"><label for="wFind">Weekly findings / outcomes</label><textarea id="wFind" rows="4" placeholder="Key results, observations, problems faced, decisions taken this week…"></textarea></div>
+  <div class="actbar"><span class="st" id="wState"></span><div class="grp" style="width:auto"><button id="wSave">Save</button><button id="wSubmit" class="pri">Submit week to guide</button></div></div>
 </section>
 <!-- MONTH -->
 <section id="t-month" class="tab">
@@ -167,6 +180,7 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--ink);font-size:15px
   <div class="legend" data-legend></div>
   <div class="sum" id="mSum"></div>
   <div class="card"><label for="mFind">Monthly findings / summary</label><textarea id="mFind" rows="5" placeholder="What was achieved this month, what is pending, next month's direction…"></textarea></div>
+  <div class="actbar"><span class="st" id="mState"></span><div class="grp" style="width:auto"><button id="mSave">Save</button><button id="mSubmit" class="pri">Submit month to guide</button></div></div>
 </section>
 <!-- SALARY -->
 <section id="t-salary" class="tab">
@@ -200,7 +214,7 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--ink);font-size:15px
 </section>
 <!-- SETTINGS -->
 <section id="t-settings" class="tab">
-  <div id="welcome" class="note" hidden><b>Welcome.</b> Fill your profile once. Everything you type is saved in this browser automatically — no Save button needed. <button id="demoBtn" style="margin-left:8px">Just looking? Load sample data</button></div>
+  <div id="welcome" class="note" hidden><b>Welcome.</b> Fill your profile once. Everything you type is saved on this computer automatically — no Save button needed.</div>
   <div class="split">
     <div class="card form">
       <h3>Profile</h3>
@@ -211,12 +225,14 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--ink);font-size:15px
       <label>Guide / supervisor name<input data-p="guide"></label>
       <label>Guide email<input data-p="guideEmail" type="email"></label>
       <label>Monthly salary / stipend (₹)<input data-p="salary" type="number" min="0"></label>
+      <button class="pri" id="pSave" style="width:100%;padding:9px">Save profile</button>
     </div>
     <div>
       <div class="card form" style="margin-top:0">
         <h3>Institute holidays</h3>
         <textarea id="pHol" rows="7" placeholder="2026-12-25 Christmas&#10;2027-01-26 Republic Day"></textarea>
-        <p class="hint">One per line: <code>YYYY-MM-DD name</code>. These weekdays become paid holidays; work done on them is counted like weekend work.</p>
+        <p class="hint">One per line: <code>YYYY-MM-DD name</code>, e.g. <code>2027-01-26 Republic Day</code>. Copy dates from the institute holiday circular. They show in purple on Week and Month, and are not counted as working days in Salary.</p>
+        <button class="pri" id="hSave" style="margin-top:8px">Save holidays</button>
       </div>
       <div class="card form">
         <h3>Lab server (optional — for weekly email to guide &amp; multi-computer use)</h3>
@@ -234,9 +250,21 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--ink);font-size:15px
     <p class="hint">Data lives in this browser. Take a backup every month, or connect the lab server for automatic copies.</p>
   </div>
 </section>
-<p class="foot">Lab Work Log v1.2 · personal prototype for lab use — not an official CSIR / AcSIR service · works offline · your data stays in this browser unless you connect a lab server</p>
+<p class="foot">Work Log v1.3 · developed at CSIR-CSIO for lab use · works offline · signed-in logs are backed up to the lab server</p>
 </main>
+<div id="login" class="login" hidden><div class="lcard">
+  <div class="lbrand"><img src="assets/logo_csir_csio.png" alt="CSIR-CSIO" onerror="this.remove()"><img src="assets/logo_acsir.png" alt="AcSIR" class="acsir" onerror="this.remove()"></div>
+  <h2>Daily Work Log &amp; Attendance</h2><p class="hint" style="margin:0">CSIR–Central Scientific Instruments Organisation, Chandigarh · AcSIR</p>
+  <label>Your email<input id="lEmail" type="email" autocomplete="username" placeholder="name@example.com"></label>
+  <label>PIN<input id="lPin" type="password" autocomplete="current-password" placeholder="min 4 characters"></label>
+  <label id="lKeyRow">Lab code <span style="font-size:12px">(asked only the first time on a device — get it from your lab admin)</span><input id="lKey" type="password" autocomplete="off"></label>
+  <button id="lGo" class="pri">Sign in</button>
+  <p id="lMsg" class="hint" style="min-height:18px"></p>
+  <p class="hint">First time? Type your email and choose a PIN — your account is created automatically. Use the same email + PIN on any phone or computer to see your log.</p>
+  <button id="lLocal" class="link">Use without signing in (saved on this device only)</button>
+</div></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="server-config.js"></script>
 <script>
 (()=>{'use strict';
 const KEY='csio.worklog.v1',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -250,7 +278,8 @@ const ICON='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wi
 function blank(){return{profile:{name:'',email:'',enrol:'',lab:'',guide:'',guideEmail:'',salary:'',hpd:8,mult:1,ot:false,syncUrl:'',token:'',pin:''},days:{},weeks:{},months:{},holidays:'',dirty:{},synced:0}}
 function load(){let d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}const b=blank();if(!d||typeof d!=='object')return b;const p=Object.assign(b.profile,d.profile||{});return Object.assign(b,d,{profile:p})}
 let S=load(),saveT=0;
-function persist(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — browser storage is full. Download a backup.',1)}}
+{const C=window.WORKLOG_CONFIG||{};if(C.syncUrl&&!S.profile.syncUrl)S.profile.syncUrl=C.syncUrl;if(C.token&&!S.profile.token)S.profile.token=C.token}
+function persist(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S));const s=document.getElementById('saved');if(s)s.textContent='✓ Saved '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});updState()}catch(e){toast('Could not save — browser storage is full. Download a backup.',1)}}
 function touch(mk){if(mk)S.dirty[mk]=1;clearTimeout(saveT);saveT=setTimeout(persist,300);schedSync()}
 addEventListener('pagehide',persist);addEventListener('beforeunload',persist);
 
@@ -307,7 +336,7 @@ function renderWeek(){let h='';
 <div class="notes"${allOpen?'':' hidden'}><label>Done today</label><textarea class="d" rows="4" placeholder="${esc(pv&&pv.plan?'Planned: '+pv.plan:'What did you do today?')}">${esc(r.done||'')}</textarea><label>Plan for tomorrow</label><textarea class="p" rows="3" placeholder="What will you do next?">${esc(r.plan||'')}</textarea></div></div>`});
   $('#week').innerHTML=h;const e=add(wk,6);
   $('#wTitle').textContent=`${fmtD(wk)} – ${fmtD(e)} ${parse(e).getFullYear()} · Week ${isoWeek(wk)}`;
-  $('#wPick').value=wk;$('#wFind').value=(S.weeks[wk]||{}).find||'';$('#wNotes').textContent=allOpen?'Close all notes':'Open all notes';weekSum();remind()}
+  $('#wPick').value=wk;$('#wFind').value=(S.weeks[wk]||{}).find||'';$('#wNotes').textContent=allOpen?'Close all notes':'Open all notes';weekSum();remind();updState()}
 const weekSum=()=>{$('#wSum').innerHTML=chips(tally(weekKeys(wk)));clearTimeout(weekSum.t);weekSum.t=setTimeout(remind,400)};
 $('#week').addEventListener('change',e=>{if(!e.target.classList.contains('s'))return;const c=e.target.closest('.day'),k=c.dataset.k,r=rec(k),s=e.target.value;
   r.s=s;r.h=defH(s);r.u=Date.now();c.querySelector('.h').value=r.h||'';c.className=dayCls(k);badge(c,k);touch(k.slice(0,7));weekSum()});
@@ -333,7 +362,7 @@ let mo=ymOf(new Date());
 function renderMonth(){const ks=daysOfMonth(mo),t=today(),lead=(parse(ks[0]).getDay()+6)%7;
   let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="hd">${d}</div>`).join('')+'<div></div>'.repeat(lead);
   ks.forEach(k=>{const s=stOf(k),hr=hrsOf(k);h+=`<div class="cell st-${s||'N'}${isOff(k)?' off':''}${k===t?' now':''}" data-k="${k}" title="${esc(ST[s].t+(HOL[k]?' — '+HOL[k]:''))}"><span class="n">${+k.slice(8)}</span><span class="m"><span class="c">${ST[s].c}</span><span>${hr?num(hr)+' h':''}</span></span></div>`});
-  $('#cal').innerHTML=h;$('#mPick').value=mo;$('#mTitle').textContent=monthName(mo);$('#mSum').innerHTML=chips(tally(ks));$('#mFind').value=(S.months[mo]||{}).find||''}
+  $('#cal').innerHTML=h;$('#mPick').value=mo;$('#mTitle').textContent=monthName(mo);$('#mSum').innerHTML=chips(tally(ks));$('#mFind').value=(S.months[mo]||{}).find||'';updState()}
 $('#cal').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;wk=monday(parse(c.dataset.k));show('week')});
 $('#mFind').addEventListener('input',e=>{(S.months[mo]||(S.months[mo]={})).find=e.target.value;S.months[mo].u=Date.now();touch(mo)});
 const shiftM=(ym,n)=>{const d=parse(ym+'-01');d.setMonth(d.getMonth()+n);return ymOf(d)};
@@ -375,11 +404,13 @@ document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.p==='ot'){S.profile.ot=e.target.checked;persist();renderSalaryOut()}});
 function renderSalaryOut(){const ym=$('#sMonth').value||mo,r=calc(ym,$('#sProj').checked);$('#sOut').innerHTML=`<h3>${monthName(ym)}</h3>`+(r.sal?salaryTable(r,ym):'<p class="hint">Enter your monthly salary / stipend on the left.</p>')+'<p class="hint">Indicative calculation for transparency. Official pay follows CSIR / AcSIR / funding-agency rules.</p>'}
 $('#pHol').addEventListener('input',e=>{S.holidays=e.target.value;parseHol();touch('profile')});
-function head(){const P=S.profile;$('#whoName').textContent=P.name||'';$('#sub').textContent='Lab prototype'+(P.lab?' · '+P.lab:'')}
+$('#pSave').onclick=()=>{persist();const P=S.profile;if(!P.name){toast('Please enter your name',1);return}toast('Profile saved ✓');$('#welcome').hidden=true};
+$('#hSave').onclick=()=>{parseHol();persist();const n=Object.keys(HOL).length;toast(n+' holiday(s) saved ✓ — shown in purple on Week and Month')};
+function head(){const P=S.profile;$('#whoName').textContent=P.name||'';$('#sub').textContent='CSIR–Central Scientific Instruments Organisation, Chandigarh · AcSIR'+(P.lab?' · '+P.lab:'')}
 
 /* ---------- reports ---------- */
 const rPeriod=()=>$('#rType').value==='w'?{w:monday(parse($('#rDate').value||today()))}:{m:$('#rMonth').value||mo};
-function logos(){return''}
+function logos(){return['logo_csir_csio','logo_acsir'].map((f,i)=>`<img src="assets/${f}.png" alt=""${i?' class="acsir"':''} onerror="this.remove()">`).join('')}
 function rows(keys){return keys.map(k=>{const r=S.days[k]||{},s=stOf(k),h=hrsOf(k);return`<tr><td style="white-space:nowrap">${fmtL(k).slice(0,10)}</td><td>${esc(ST[s].t)}${HOL[k]?'<br><small>'+esc(HOL[k])+'</small>':''}</td><td class="r">${h?num(h):''}</td><td class="pre">${esc(r.done||'')}</td><td class="pre">${esc(r.plan||'')}</td></tr>`}).join('')}
 function buildReport(){const P=S.profile,p=rPeriod(),wantSal=$('#rSal').checked;let title,keys,sub,body='',txt=[];
   if(p.w){keys=weekKeys(p.w);title='Weekly Work Report';sub=`Week ${isoWeek(p.w)} · ${fmtD(p.w)} – ${fmtD(keys[6])} ${parse(keys[6]).getFullYear()}`}
@@ -394,7 +425,7 @@ function buildReport(){const P=S.profile,p=rPeriod(),wantSal=$('#rSal').checked;
     const f=(S.months[p.m]||{}).find;body+=`<h3>Monthly findings</h3><p class="pre">${f?esc(f):'—'}</p>`;txt.push('','MONTHLY FINDINGS:',f||'—');
     if(wantSal&&+P.salary){const r=calc(p.m,false);body+='<h3>Salary by hours</h3>'+salaryTable(r,p.m);txt.push('',`Salary by hours: ${rs(r.net)} (of ${rs(r.sal)}; deduction ${rs(r.ded)}, weekend/holiday addition ${rs(r.wePay)})`)}}
   const html=`<div class="rhead">${logos()}<div><h2>${title}</h2><p>${esc(P.name||'(name not set)')}${P.enrol?' · '+esc(P.enrol):''}${P.lab?' · '+esc(P.lab):''}</p><p>${esc(sub)}${P.guide?' · Guide: '+esc(P.guide):''}</p></div></div>${body}
-<div class="sig"><span>Student</span><span>Guide / Supervisor</span></div><p class="hint" style="margin-top:14px">Generated ${fmtL(today())} · Lab Work Log (prototype)</p>`;
+<div class="sig"><span>Student</span><span>Guide / Supervisor</span></div><p class="hint" style="margin-top:14px">Generated ${fmtL(today())} · CSIR-CSIO Work Log</p>`;
   return{html,text:txt.filter((l,i)=>l!==''||txt[i-1]!=='').join('\n'),subject:`${title} — ${P.name||''} — ${sub}`,keys}}
 function renderReport(){const m=$('#rType').value==='m';$('#rDate').hidden=m;$('#rMonth').hidden=!m;$('#rSal').parentElement.hidden=!m;
   if(!$('#rDate').value)$('#rDate').value=today();if(!$('#rMonth').value)$('#rMonth').value=mo;$('#rSend').hidden=!S.profile.syncUrl;$('#report').innerHTML=buildReport().html}
@@ -435,14 +466,15 @@ async function api(body){const P=S.profile,pub={name:P.name,email:P.email.toLowe
 function blob(m){const o={days:{},weeks:{},month:S.months[m]||null,holidays:S.holidays};Object.keys(S.days).forEach(k=>{if(k.startsWith(m))o.days[k]=S.days[k]});Object.keys(S.weeks).forEach(k=>{if(k.startsWith(m))o.weeks[k]=S.weeks[k]});return o}
 async function sync(force){if(!canSync()||busy)return;const ms=Object.keys(S.dirty).filter(m=>m!=='profile');if(!ms.length&&!S.dirty.profile&&!force){setDot();return}
   busy=true;setDot('busy');try{const r=await api({a:'push',months:ms.map(m=>({ym:m,data:blob(m)}))});if(!r.ok)throw r.err;
-    S.dirty={};S.synced=Date.now();persist();setDot('ok','Synced '+new Date().toLocaleTimeString())}
+    S.dirty={};S.synced=Date.now();persist();setDot('ok','Synced '+new Date().toLocaleTimeString());updState()}
   catch(e){setDot('err','Not synced: '+e+' — will retry');throw e}finally{busy=false}}
 $('#sTest').onclick=async()=>{const m=$('#sMsg');if(!canSync()){m.textContent='Fill your email (Profile), server URL, lab key and PIN.';return}m.textContent='Checking…';const r=await api({a:'ping'});m.textContent=r.ok?'✓ Connected as '+r.name+'. Weekly reports will reach '+(S.profile.guideEmail||'your guide (add email)')+'.':'✗ '+r.err;setDot(r.ok?null:'err')};
 $('#sSync').onclick=()=>{Object.keys(S.days).forEach(k=>S.dirty[k.slice(0,7)]=1);Object.keys(S.weeks).forEach(k=>S.dirty[k.slice(0,7)]=1);Object.keys(S.months).forEach(k=>S.dirty[k]=1);
   sync(true).then(()=>{$('#sMsg').textContent='✓ Everything synced';}).catch(e=>{$('#sMsg').textContent='✗ '+e})};
 $('#sPull').onclick=async()=>{$('#sMsg').textContent='Downloading…';const r=await api({a:'pull'});if(!r.ok){$('#sMsg').textContent='✗ '+r.err;return}
-  let n=0;(r.months||[]).forEach(x=>{const d=x.data||{};n+=merge({days:d.days,weeks:d.weeks,months:d.month?{[x.ym]:d.month}:{}});if(!S.holidays&&d.holidays)S.holidays=d.holidays});
-  persist();boot();$('#sMsg').textContent='✓ '+n+' records restored from server'};
+  const n=applyPull(r);persist();boot();$('#sMsg').textContent='✓ '+n+' records restored from server'};
+function applyPull(r){let n=0;(r.months||[]).forEach(x=>{const d=x.data||{};n+=merge({days:d.days,weeks:d.weeks,months:d.month?{[x.ym]:d.month}:{}});if(!S.holidays&&d.holidays)S.holidays=d.holidays});
+  const p=r.profile||{};['name','enrol','lab','guide','guideEmail'].forEach(k=>{if(!S.profile[k]&&p[k])S.profile[k]=p[k]});return n}
 addEventListener('online',()=>schedSync());setInterval(()=>{if(Object.keys(S.dirty).length)sync().catch(()=>{})},120000);
 
 /* ---------- shell ---------- */
@@ -454,13 +486,40 @@ function renderSettings(){$$('#t-settings [data-p]').forEach(i=>{i.value=S.profi
 const legend=ORDER.map(o=>`<span class="st-${o||'N'}"><i></i>${ST[o].t.replace('— not filled —','Not filled')}</span>`).join('');
 $$('[data-legend]').forEach(e=>e.innerHTML=legend);
 if('serviceWorker'in navigator&&/^https:|^http:\/\/localhost/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{});
-$('#demoBtn').onclick=()=>{const P=S.profile;Object.assign(P,{name:'Demo Student',email:'demo@example.org',lab:'Sample Lab',guide:'Dr. Guide',guideEmail:'guide@example.org',salary:'37000'});
-  const w0=monday(new Date()),t=today(),W=[['P',8,'Literature review on topic, made notes','Set up instrument for first test'],['P',9,'Instrument set-up and calibration','Run first test on sample A'],['H',4,'Ran test on sample A (half day — seminar)','Repeat test, check repeatability'],['P',8,'Repeated test, results consistent','Analyse data in Python'],['F',8,'Attended conference / training','Write weekly summary']];
-  [-7,0].forEach(o=>{const m=add(w0,o);W.forEach((x,i)=>{const k=add(m,i);if(k>t)return;S.days[k]={s:x[0],h:x[1],done:x[2],plan:x[3],u:Date.now()}});
-    if(add(m,5)<=t)S.days[add(m,5)]={s:'O',h:4,done:'Came in Saturday to finish a long measurement',plan:'',u:Date.now()};
-    S.weeks[m]={find:'Measurements are repeatable within 2%. Next: test two more samples and compare.',u:Date.now()}});
-  S.holidays=S.holidays||'';persist();boot();toast('Sample data loaded — see Week, Month, Salary and Reports')};
-function boot(){parseHol();head();setDot();show(S.profile.name?'week':'settings');if(canSync()&&Object.keys(S.dirty).length)schedSync()}
+/* ---------- save / submit ---------- */
+const hm=ts=>{const d=new Date(ts);return pad(d.getDate())+' '+MN[d.getMonth()]+', '+d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})};
+function updState(){const pend=Object.keys(S.dirty).length&&canSync(),base=pend?'Saving to lab server…':'<b>✓ All changes saved</b>'+(canSync()&&S.synced?' · backed up to lab server':' · on this device');
+  const ws=(S.weeks[wk]||{}).sub,ms=(S.months[mo]||{}).sub,w=$('#wState'),m=$('#mState');
+  if(w)w.innerHTML=base+(ws?` · <span class="sub">Submitted to guide ${hm(ws)}</span>`:' · not yet submitted to guide');
+  if(m)m.innerHTML=base+(ms?` · <span class="sub">Submitted to guide ${hm(ms)}</span>`:' · not yet submitted to guide');
+  const b1=$('#wSubmit'),b2=$('#mSubmit');if(b1)b1.textContent=ws?'Submit again':'Submit week to guide';if(b2)b2.textContent=ms?'Submit again':'Submit month to guide'}
+async function saveNow(){persist();if(canSync()){try{await sync(true);toast('✓ Saved and backed up to lab server')}catch(e){toast('✓ Saved on this device (server: '+e+' — will retry)')}}else toast('✓ Saved on this device')}
+$('#wSave').onclick=saveNow;$('#mSave').onclick=saveNow;
+async function submit(kind){const P=S.profile;if(!P.guideEmail){toast('First add your guide\'s email in Settings',1);show('settings');return}
+  const key=kind==='w'?wk:mo,grp=kind==='w'?S.weeks:S.months,mark=()=>{const o=grp[key]||(grp[key]={});o.sub=Date.now();o.u=Date.now();touch(key.slice(0,7));updState();sync().catch(()=>{})};
+  persist();
+  if(canSync()){const b=$(kind==='w'?'#wSubmit':'#mSubmit');b.disabled=true;b.textContent='Sending…';
+    try{await sync(true);const r=await api(kind==='w'?{a:'mailWeek',week:wk}:{a:'mailMonth',month:mo});if(!r.ok)throw r.err;mark();toast('✓ Submitted — emailed to '+r.to+' (copy to you)')}
+    catch(e){toast('Could not send: '+e,1)}finally{b.disabled=false;updState()}}
+  else{$('#rType').value=kind;$('#rDate').value=wk;$('#rMonth').value=mo;$('#rMail').click();mark();toast('Your email app opened with the report — press Send there')}}
+$('#wSubmit').onclick=()=>submit('w');$('#mSubmit').onclick=()=>submit('m');
+/* ---------- sign in ---------- */
+const hasServer=()=>/^https:\/\//.test(S.profile.syncUrl||'');
+function showLogin(){const l=$('#login');l.hidden=false;$('#lEmail').value=S.profile.email||'';$('#lKeyRow').hidden=!!S.profile.token;$('#lMsg').textContent='';setTimeout(()=>($('#lEmail').value?$('#lPin'):$('#lEmail')).focus(),50)}
+$('#lGo').onclick=async()=>{const e=$('#lEmail').value.trim().toLowerCase(),p=$('#lPin').value,k=$('#lKey').value.trim(),m=$('#lMsg');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){m.textContent='Enter a valid email';return}if(p.length<4){m.textContent='PIN must be at least 4 characters';return}
+  if(!S.profile.token&&!k){m.textContent='Enter the lab code (first time on this device)';return}
+  const old={email:S.profile.email,pin:S.profile.pin,token:S.profile.token};Object.assign(S.profile,{email:e,pin:p});if(k)S.profile.token=k;
+  m.textContent='Signing in…';$('#lGo').disabled=true;const r=await api({a:'pull'});$('#lGo').disabled=false;
+  if(!r.ok){Object.assign(S.profile,old);m.textContent='✗ '+(r.err==='Wrong lab key'?'Wrong lab code':r.err);return}
+  applyPull(r);S.signed=true;S.localOnly=false;S.synced=Date.now();persist();$('#login').hidden=true;boot();toast('Welcome'+(S.profile.name?', '+S.profile.name:'')+' ✓')};
+$('#lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});$('#lKey').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
+$('#lLocal').onclick=()=>{S.localOnly=true;persist();$('#login').hidden=true;boot()};
+$('#signOut').onclick=async()=>{try{await sync(true)}catch(e){if(!confirm('Some changes are not yet on the lab server ('+e+'). Sign out anyway? They will be lost on this device.'))return}
+  localStorage.removeItem(KEY);location.reload()};
+function boot(){parseHol();head();setDot();$('#signOut').hidden=!(S.signed&&hasServer());
+  if(hasServer()&&!S.signed&&!S.localOnly){showLogin();return}
+  show(S.profile.name?'week':'settings');updState();if(canSync()&&Object.keys(S.dirty).length)schedSync()}
 boot();
 })();
 </script>

@@ -1,13 +1,8 @@
-# Lab Work Log — prototype
+﻿# Daily Work Log & Attendance — CSIR-CSIO
 
-Daily timesheet + attendance + work notes + weekly/monthly findings + salary-by-hours, in one small offline web page.
+Timesheet, attendance, daily work notes (done today / plan for tomorrow), weekly and monthly findings, salary by hours, and reports for the guide.
+Developed at CSIR-CSIO for lab use.
 
-**Try it:** open the site → Settings → "Load sample data", or fill your own profile.
+**Open:** https://yavkrit.github.io/lab-worklog/ — works on phone and computer ("Add to Home screen" to install).
 
-- 7 days side by side (stacked on phone), colour-coded status blocks, inline notes (done today / plan tomorrow)
-- Month calendar, weekly & monthly findings
-- Salary by hours: missing hours deducted, Sat/Sun/holiday work added
-- Reports: print / PDF with signature lines, email to guide, Excel (CSV)
-- Installable on phone/PC ("Add to Home screen"), works offline
-
-Data stays in your own browser. Personal prototype for lab use — not an official CSIR / AcSIR service.
+Sign in with your email + PIN (first time: lab code from your lab admin). Your log is backed up to the lab server and the guide receives weekly and monthly reports by email.
