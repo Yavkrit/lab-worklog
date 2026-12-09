@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab Work Log — prototype</title>
+<meta name="theme-color" content="#1f2d6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--ink:#1b2236;--navy:#1f2d6b;--blue:#1d6fb8;--line:#dfe3ea;--bg:#f5f6f8;--card:#fff;--muted:#68708a;--ok:#2e7d4f;--warn:#a86400;--bad:#b3261e;--soft:#eef2f8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:#b9c1d0;background:#fafbfc}
+button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+button.pri:hover{background:#18245a}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+input,select,textarea{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+textarea{width:100%;resize:vertical}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{height:42px}
+.brand img.acsir{height:30px}
+.brand h1{margin:0;font-size:18px;font-weight:600;color:var(--navy);letter-spacing:.2px}
+.brand p{margin:0;color:var(--muted);font-size:12.5px}
+.who{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:#c3c8d3;display:inline-block}
+.dot.ok{background:var(--ok)}.dot.busy{background:var(--warn)}.dot.err{background:var(--bad)}
+.tabs{display:flex;gap:2px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 14px;color:var(--muted);background:none}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--navy);font-weight:600}
+main{max-width:1320px;margin:0 auto;padding:18px 24px 40px}
+.tab{display:none}.tab.on{display:block}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.bar h2{margin:0;font-size:16px;font-weight:600}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:12px}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--navy)}
+.card>label{display:block;font-weight:600;margin-bottom:6px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:8px;overflow-x:auto;padding-bottom:2px}
+.day{background:#fff;border:1px solid var(--line);border-top:3px solid #c9cfda;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.day.now{box-shadow:0 0 0 2px var(--blue) inset}
+.day.fut{opacity:.92}
+.dh{display:flex;justify-content:space-between;align-items:baseline}
+.dh .dn{font-weight:600}.dh .dd{color:var(--muted);font-size:12.5px}
+.hol{font-size:12px;color:var(--warn)}
+.day select{width:100%;padding:5px 6px}
+.hrow{display:flex;align-items:center;gap:6px}
+.hrow input{width:72px;text-align:right;font-variant-numeric:tabular-nums}
+.hrow .u{color:var(--muted);font-size:12.5px;flex:1}
+.nb{padding:4px 7px;line-height:0;position:relative}
+.nb svg{width:16px;height:16px}
+.nb.has::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.notes label{display:block;font-size:12px;color:var(--muted);margin:2px 0 3px}
+.notes textarea{font-size:13px;padding:6px}
+/* status colours: whole block tinted */
+.st-P{--sb:#e7f4eb;--sc:#2e7d4f}.st-H{--sb:#fff3d1;--sc:#a67c00}.st-F{--sb:#dff2ef;--sc:#00796b}
+.st-L{--sb:#e4eefa;--sc:#1d6fb8}.st-R{--sb:#fbe8f1;--sc:#ad2f6e}.st-U{--sb:#fde9da;--sc:#c25a12}
+.st-A{--sb:#fbe3e1;--sc:#b3261e}.st-G{--sb:#efe6fa;--sc:#6a3fb0}.st-O{--sb:#eceff3;--sc:#7d8696}.st-N{--sb:#fff;--sc:#c2c8d4}
+.week .day,.cal .cell{background:var(--sb);border-color:color-mix(in srgb,var(--sc) 30%,#fff);border-top-color:var(--sc)}
+.cal .cell{border-left-color:var(--sc);border-top-color:color-mix(in srgb,var(--sc) 30%,#fff)}
+.week .day.st-N,.cal .cell.st-N{border-style:dashed}
+.day select{border-color:color-mix(in srgb,var(--sc) 45%,#fff);font-weight:600;color:var(--sc)}
+.day.st-N select{color:var(--muted);font-weight:400}
+.day textarea,.day input{background:rgba(255,255,255,.85)}
+.xtra{font-size:11px;font-weight:600;color:#fff;background:var(--ok);border-radius:10px;padding:1px 8px;align-self:flex-start}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--sb);border:2px solid var(--sc);vertical-align:-2px;margin-right:5px}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:130px}
+.chip b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.chip span{color:var(--muted);font-size:12px}
+.chip.warn b{color:var(--warn)}.chip.bad b{color:var(--bad)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .hd{font-size:12px;color:var(--muted);text-align:center;padding:2px}
+.cell{background:#fff;border:1px solid var(--line);border-left:3px solid #c9cfda;border-radius:6px;padding:6px 8px;min-height:62px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
+.cell:hover{border-color:#b9c1d0}
+.cell.now{box-shadow:0 0 0 2px var(--blue) inset}
+.cell .n{font-weight:600}.cell .m{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.cell .c{font-weight:700;color:var(--sc)}
+.split{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:12px;align-items:start}
+.split>.card{margin-top:0}
+.form label{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.form label input,.form label select{color:var(--ink)}
+.form label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+.hint{color:var(--muted);font-size:12.5px;margin:4px 0 0}
+table.t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.t td,table.t th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+table.t th{font-size:12px;color:var(--muted);font-weight:600;background:var(--soft)}
+table.t td.r,table.t th.r{text-align:right}
+table.t tr.tot td{font-weight:700;border-top:2px solid var(--ink);font-size:15px}
+.plus{color:var(--ok)}.minus{color:var(--bad)}
+.note{background:#fff8e6;border:1px solid #f0d9a0;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.report{background:#fff;border:1px solid var(--line);border-radius:8px;padding:28px 32px}
+.rhead{display:flex;align-items:center;gap:16px;border-bottom:2px solid var(--navy);padding-bottom:12px;margin-bottom:14px}
+.rhead img{height:48px}.rhead img.acsir{height:32px}
+.rhead h2{margin:0;color:var(--navy);font-size:18px}.rhead p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.report h3{font-size:14px;color:var(--navy);margin:18px 0 6px}
+.report .pre{white-space:pre-wrap}
+.report td{font-size:12.5px}
+.sig{display:flex;justify-content:space-between;margin-top:46px;color:var(--muted);font-size:12.5px}
+.sig span{border-top:1px solid #999;padding-top:4px;min-width:200px;text-align:center}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
+#toast.on{opacity:.95}#toast.bad{background:var(--bad)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
+@media (max-width:820px){.split{grid-template-columns:1fr}.top{padding:10px 14px}main{padding:14px}.brand img{height:34px}}
+@media (max-width:700px){
+  html,body{font-size:15px;overflow-x:hidden}
+  .top{flex-wrap:wrap;gap:6px}.brand{gap:8px}.brand img{height:30px}.brand img.acsir{height:22px}.brand h1{font-size:16px}.brand p{font-size:11.5px}
+  .tabs{overflow-x:auto;padding:0 6px;position:sticky;top:0;z-index:5}.tabs button{padding:12px;white-space:nowrap}
+  main{padding:10px}
+  .bar{gap:8px}.bar h2{order:-1;width:100%;font-size:15px}.grp{width:100%}.grp>*{flex:1 1 auto;min-width:0;min-height:40px}
+  .week{grid-template-columns:1fr;overflow:visible}
+  .day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 12px}.day .xtra{justify-self:start}.day select{min-width:0}.brand p{white-space:normal}
+  .day .dh,.day .hol,.day .notes,.day .xtra{grid-column:1/-1}
+  .day select,.hrow input{min-height:40px}.nb{min-width:44px;min-height:40px}
+  .chip{min-width:calc(50% - 4px);flex:1}
+  .cal{gap:3px}.cell{min-height:48px;padding:4px 5px}.cell .m span:last-child{display:none}
+  .report{padding:14px;overflow-x:auto}.rhead{flex-wrap:wrap}.report table{min-width:620px}
+  .sig span{min-width:120px}
+}
+@media print{
+  body{background:#fff}.top,.tabs,.noprint,#toast,.foot{display:none!important}
+  main{padding:0;max-width:none}.tab{display:none!important}#t-reports{display:block!important}
+  .report{border:0;padding:0}table.t th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="assets/icon-192.png" alt="" style="height:38px;border-radius:8px">
+    <div><h1>Daily Work Log &amp; Attendance</h1><p id="sub">Lab prototype</p></div>
+  </div>
+  <div class="who"><span id="whoName"></span><span id="syncDot" class="dot" title="Saved on this computer only"></span></div>
+</header>
+<nav class="tabs" role="tablist">
+  <button data-t="week" class="on">Week</button><button data-t="month">Month</button><button data-t="salary">Salary</button><button data-t="reports">Reports</button><button data-t="settings">Settings</button>
+</nav>
+<main>
+<!-- WEEK -->
+<section id="t-week" class="tab on">
+  <div class="bar">
+    <div class="grp"><button id="wPrev" title="Previous week (Alt+←)">‹</button><button id="wToday">This week</button><button id="wNext" title="Next week (Alt+→)">›</button><input type="date" id="wPick" aria-label="Go to date"></div>
+    <h2 id="wTitle"></h2>
+    <div class="grp"><button id="wFill" title="Unfilled Mon–Fri up to today → Present">Mark weekdays present</button><button id="wNotes">Open all notes</button></div>
+  </div>
+  <div id="week" class="week"></div>
+  <div class="legend" data-legend></div>
+  <div class="sum" id="wSum"></div>
+  <div class="card"><label for="wFind">Weekly findings / outcomes</label><textarea id="wFind" rows="4" placeholder="Key results, observations, problems faced, decisions taken this week…"></textarea></div>
+</section>
+<!-- MONTH -->
+<section id="t-month" class="tab">
+  <div class="bar">
+    <div class="grp"><button id="mPrev">‹</button><input type="month" id="mPick" aria-label="Month"><button id="mNext">›</button></div>
+    <h2 id="mTitle"></h2><span class="hint">Click a day to open its week</span>
+  </div>
+  <div class="cal" id="cal"></div>
+  <div class="legend" data-legend></div>
+  <div class="sum" id="mSum"></div>
+  <div class="card"><label for="mFind">Monthly findings / summary</label><textarea id="mFind" rows="5" placeholder="What was achieved this month, what is pending, next month's direction…"></textarea></div>
+</section>
+<!-- SALARY -->
+<section id="t-salary" class="tab">
+  <div class="split">
+    <div class="card form">
+      <h3>Inputs</h3>
+      <label>Month<input type="month" id="sMonth"></label>
+      <label>Monthly salary / stipend (₹)<input type="number" id="sSal" min="0" step="1" data-p="salary"></label>
+      <label>Standard hours per working day<input type="number" id="sHpd" min="1" max="12" step="0.5" data-p="hpd"></label>
+      <label>Saturday / Sunday / holiday work rate (× normal hourly rate)<input type="number" id="sMult" min="0" max="3" step="0.25" data-p="mult"></label>
+      <label class="chk"><input type="checkbox" id="sOT" data-p="ot"> Pay weekday hours beyond the standard day</label>
+      <label class="chk"><input type="checkbox" id="sProj" checked> Count upcoming (not yet filled) days as present</label>
+      <p class="hint">Working days = Mon–Fri minus institute holidays. Rate per hour = salary ÷ working days ÷ hours per day. Paid leave counts as a full day.</p>
+    </div>
+    <div class="card" id="sOut"></div>
+  </div>
+</section>
+<!-- REPORTS -->
+<section id="t-reports" class="tab">
+  <div class="bar noprint">
+    <div class="grp">
+      <select id="rType" aria-label="Report type"><option value="w">Weekly report</option><option value="m">Monthly report</option></select>
+      <input type="date" id="rDate" aria-label="Any date in the week"><input type="month" id="rMonth" aria-label="Month" hidden>
+      <label class="grp" style="gap:4px"><input type="checkbox" id="rSal"> include salary</label>
+    </div>
+    <div class="grp">
+      <button id="rPrint" class="pri">Print / Save PDF</button><button id="rMail">Email guide</button><button id="rSend" hidden>Send via lab server</button><button id="rCopy">Copy text</button><button id="rCsv">Excel (CSV)</button>
+    </div>
+  </div>
+  <div id="report" class="report"></div>
+</section>
+<!-- SETTINGS -->
+<section id="t-settings" class="tab">
+  <div id="welcome" class="note" hidden><b>Welcome.</b> Fill your profile once. Everything you type is saved in this browser automatically — no Save button needed. <button id="demoBtn" style="margin-left:8px">Just looking? Load sample data</button></div>
+  <div class="split">
+    <div class="card form">
+      <h3>Profile</h3>
+      <label>Full name<input data-p="name" autocomplete="name"></label>
+      <label>Your email (used as your ID)<input data-p="email" type="email" autocomplete="email"></label>
+      <label>Enrolment / employee no.<input data-p="enrol"></label>
+      <label>Lab / group / division<input data-p="lab"></label>
+      <label>Guide / supervisor name<input data-p="guide"></label>
+      <label>Guide email<input data-p="guideEmail" type="email"></label>
+      <label>Monthly salary / stipend (₹)<input data-p="salary" type="number" min="0"></label>
+    </div>
+    <div>
+      <div class="card form" style="margin-top:0">
+        <h3>Institute holidays</h3>
+        <textarea id="pHol" rows="7" placeholder="2026-12-25 Christmas&#10;2027-01-26 Republic Day"></textarea>
+        <p class="hint">One per line: <code>YYYY-MM-DD name</code>. These weekdays become paid holidays; work done on them is counted like weekend work.</p>
+      </div>
+      <div class="card form">
+        <h3>Lab server (optional — for weekly email to guide &amp; multi-computer use)</h3>
+        <label>Server URL<input data-p="syncUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
+        <label>Lab key (given by the lab admin)<input data-p="token" type="password" autocomplete="off"></label>
+        <label>Your personal PIN (min 4 characters, set on first sync)<input data-p="pin" type="password" autocomplete="off"></label>
+        <div class="grp"><button id="sTest">Test connection</button><button id="sSync">Sync now</button><button id="sPull">Restore from server</button></div>
+        <p class="hint" id="sMsg"></p>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Your data</h3>
+    <div class="grp"><button id="dBackup">Download backup (.json)</button><button id="dRestoreBtn">Restore from backup</button><input type="file" id="dRestore" accept=".json,application/json" hidden><button id="dCsv">Download everything (CSV)</button><button id="dWipe" style="color:var(--bad)">Erase all data</button></div>
+    <p class="hint">Data lives in this browser. Take a backup every month, or connect the lab server for automatic copies.</p>
+  </div>
+</section>
+<p class="foot">Lab Work Log v1.1 · personal prototype for lab use — not an official CSIR / AcSIR service · works offline · your data stays in this browser unless you connect a lab server</p>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{'use strict';
+const KEY='csio.worklog.v1',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MFULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ST={'':{t:'— not filled —',c:'·'},P:{t:'Present',c:'P'},H:{t:'Half day',c:'½'},F:{t:'Field / conference / WFH',c:'F'},L:{t:'Leave (paid)',c:'L'},R:{t:'Restricted holiday (RH)',c:'RH'},U:{t:'Leave (unpaid)',c:'UL'},A:{t:'Absent',c:'A'},G:{t:'Holiday',c:'Hol'},O:{t:'Weekly off',c:'Off'}};
+const ORDER=['','P','H','F','L','R','U','A','G','O'];
+const ICON='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 1.5h7l3 3v10H3z"/><path d="M10 1.5v3h3M5.5 7.5h5M5.5 10h5M5.5 12.5h3"/></svg>';
+
+/* ---------- state ---------- */
+function blank(){return{profile:{name:'',email:'',enrol:'',lab:'',guide:'',guideEmail:'',salary:'',hpd:8,mult:1,ot:false,syncUrl:'',token:'',pin:''},days:{},weeks:{},months:{},holidays:'',dirty:{},synced:0}}
+function load(){let d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}const b=blank();if(!d||typeof d!=='object')return b;const p=Object.assign(b.profile,d.profile||{});return Object.assign(b,d,{profile:p})}
+let S=load(),saveT=0;
+function persist(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — browser storage is full. Download a backup.',1)}}
+function touch(mk){if(mk)S.dirty[mk]=1;clearTimeout(saveT);saveT=setTimeout(persist,300);schedSync()}
+addEventListener('pagehide',persist);addEventListener('beforeunload',persist);
+
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]||1)};
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const monday=d=>{d=new Date(d.getFullYear(),d.getMonth(),d.getDate());d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
+const ymOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const today=()=>iso(new Date());
+const fmtD=s=>{const d=parse(s);return pad(d.getDate())+' '+MN[d.getMonth()]};
+const fmtL=s=>{const d=parse(s);return DN[d.getDay()]+' '+pad(d.getDate())+' '+MN[d.getMonth()]+' '+d.getFullYear()};
+const monthName=ym=>{const[a,b]=ym.split('-');return MFULL[b-1]+' '+a};
+function isoWeek(s){const d=parse(s);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const y=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-y)/864e5-3+(y.getDay()+6)%7)/7)}
+function daysOfMonth(ym){const[y,m]=ym.split('-').map(Number),n=new Date(y,m,0).getDate(),o=[];for(let i=1;i<=n;i++)o.push(ym+'-'+pad(i));return o}
+const weekKeys=w=>[0,1,2,3,4,5,6].map(i=>add(w,i));
+
+/* ---------- rules ---------- */
+let HOL={};
+function parseHol(){HOL={};(S.holidays||'').split(/\r?\n/).forEach(l=>{const m=l.trim().match(/^(\d{4}-\d{2}-\d{2})\s*[-–:,]?\s*(.*)$/);if(m)HOL[m[1]]=m[2]||'Holiday'})}
+const hpd=()=>+S.profile.hpd>0?+S.profile.hpd:8;
+const isWE=k=>{const g=parse(k).getDay();return g===0||g===6};
+const stOf=k=>{const r=S.days[k];if(r&&r.s)return r.s;return isWE(k)?'O':HOL[k]?'G':''};
+const isOff=k=>isWE(k)||!!HOL[k]||stOf(k)==='G';
+const defH=s=>s==='P'||s==='F'?hpd():s==='H'?hpd()/2:0;
+const hrsOf=k=>{const r=S.days[k];if(r&&r.h!=null&&r.h!=='')return+r.h||0;return defH(stOf(k))};
+const rec=k=>S.days[k]||(S.days[k]={});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(n,d=1)=>(Math.round(n*10**d)/10**d).toLocaleString('en-IN');
+const rs=n=>'₹ '+Math.round(n).toLocaleString('en-IN');
+
+function tally(keys){const t=today(),o={tot:0,wd:0,we:0,work:0,att:0,leave:0,ul:0,abs:0,unf:0,offWorked:0};
+  keys.forEach(k=>{const s=stOf(k),h=hrsOf(k);o.tot+=h;
+    if(isOff(k)){o.we+=h;if(h>0)o.offWorked++;return}
+    o.work++;o.wd+=h;
+    if(s==='P'||s==='F')o.att++;else if(s==='H')o.att+=.5;else if(s==='L'||s==='R')o.leave++;else if(s==='U')o.ul++;else if(s==='A')o.abs++;else if(!s&&k<=t)o.unf++});
+  o.exp=o.work*hpd();return o}
+function chips(o){return[['Total hours',num(o.tot)],['Weekday hours',num(o.wd)+' / '+num(o.exp)],['Sat/Sun/holiday hours',num(o.we)],['Attendance (days)',num(o.att)+' / '+o.work],['Paid leave / RH',o.leave],['Unpaid leave / absent',o.ul+o.abs,(o.ul+o.abs)?'bad':''],['Not filled yet',o.unf,o.unf?'warn':'']]
+  .map(c=>`<div class="chip ${c[2]||''}"><b>${c[1]}</b><span>${c[0]}</span></div>`).join('')}
+
+/* ---------- week ---------- */
+let wk=monday(new Date()),allOpen=false;
+function dayCls(k){const t=today();return'day st-'+(stOf(k)||'N')+(isOff(k)?' off':'')+(k===t?' now':'')+(k>t?' fut':'')}
+function renderWeek(){let h='';
+  weekKeys(wk).forEach(k=>{const d=parse(k),r=S.days[k]||{},s=stOf(k),hr=hrsOf(k),pv=S.days[add(k,-1)],has=!!((r.done||'').trim()||(r.plan||'').trim());
+    h+=`<div class="${dayCls(k)}" data-k="${k}"><div class="dh"><span class="dn">${DN[d.getDay()]}</span><span class="dd">${fmtD(k)}</span></div>${isOff(k)&&hr>0?'<span class="xtra">+ extra work day</span>':''}${HOL[k]?`<div class="hol">${esc(HOL[k])}</div>`:''}
+<select class="s" aria-label="Status for ${k}">${ORDER.map(o=>`<option value="${o}"${o===s?' selected':''}>${ST[o].t}</option>`).join('')}</select>
+<div class="hrow"><input class="h" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="${hr||''}" placeholder="0" aria-label="Hours on ${k}"><span class="u">hrs</span><button class="nb${has?' has':''}" title="Notes — done today / plan for tomorrow" aria-expanded="${allOpen}">${ICON}</button></div>
+<div class="notes"${allOpen?'':' hidden'}><label>Done today</label><textarea class="d" rows="4" placeholder="${esc(pv&&pv.plan?'Planned: '+pv.plan:'What did you do today?')}">${esc(r.done||'')}</textarea><label>Plan for tomorrow</label><textarea class="p" rows="3" placeholder="What will you do next?">${esc(r.plan||'')}</textarea></div></div>`});
+  $('#week').innerHTML=h;const e=add(wk,6);
+  $('#wTitle').textContent=`${fmtD(wk)} – ${fmtD(e)} ${parse(e).getFullYear()} · Week ${isoWeek(wk)}`;
+  $('#wPick').value=wk;$('#wFind').value=(S.weeks[wk]||{}).find||'';$('#wNotes').textContent=allOpen?'Close all notes':'Open all notes';weekSum()}
+const weekSum=()=>{$('#wSum').innerHTML=chips(tally(weekKeys(wk)))};
+$('#week').addEventListener('change',e=>{if(!e.target.classList.contains('s'))return;const c=e.target.closest('.day'),k=c.dataset.k,r=rec(k),s=e.target.value;
+  r.s=s;r.h=defH(s);r.u=Date.now();c.querySelector('.h').value=r.h||'';c.className=dayCls(k);badge(c,k);touch(k.slice(0,7));weekSum()});
+function badge(c,k){const b=c.querySelector('.xtra'),on=isOff(k)&&hrsOf(k)>0;if(on&&!b)c.querySelector('.dh').insertAdjacentHTML('afterend','<span class="xtra">+ extra work day</span>');if(!on&&b)b.remove()}
+$('#week').addEventListener('input',e=>{const c=e.target.closest('.day');if(!c)return;const k=c.dataset.k,r=rec(k),cl=e.target.classList;
+  if(cl.contains('h')){let v=e.target.value===''?0:+e.target.value;v=Math.max(0,Math.min(24,v||0));r.h=v;
+    if(!r.s&&!isOff(k)&&v>0){r.s=v>=hpd()*.75?'P':'H';c.querySelector('.s').value=r.s;c.className=dayCls(k)}badge(c,k)}
+  else if(cl.contains('d'))r.done=e.target.value;
+  else if(cl.contains('p')){r.plan=e.target.value;const nx=c.nextElementSibling;if(nx)nx.querySelector('.d').placeholder=r.plan.trim()?'Planned: '+r.plan:'What did you do today?'}else return;
+  r.u=Date.now();c.querySelector('.nb').classList.toggle('has',!!((r.done||'').trim()||(r.plan||'').trim()));touch(k.slice(0,7));weekSum()});
+$('#week').addEventListener('click',e=>{const b=e.target.closest('.nb');if(!b)return;const n=b.closest('.day').querySelector('.notes');n.hidden=!n.hidden;b.setAttribute('aria-expanded',!n.hidden);if(!n.hidden)n.querySelector('textarea').focus()});
+$('#wFind').addEventListener('input',e=>{(S.weeks[wk]||(S.weeks[wk]={})).find=e.target.value;S.weeks[wk].u=Date.now();touch(wk.slice(0,7))});
+$('#wPrev').onclick=()=>{wk=add(wk,-7);renderWeek()};$('#wNext').onclick=()=>{wk=add(wk,7);renderWeek()};
+$('#wToday').onclick=()=>{wk=monday(new Date());renderWeek()};
+$('#wPick').onchange=e=>{if(e.target.value){wk=monday(parse(e.target.value));renderWeek()}};
+$('#wNotes').onclick=()=>{allOpen=!allOpen;renderWeek()};
+$('#wFill').onclick=()=>{const t=today();let n=0;weekKeys(wk).forEach(k=>{if(k<=t&&!isOff(k)&&!stOf(k)){const r=rec(k);r.s='P';r.h=hpd();r.u=Date.now();n++}});
+  if(n){touch(wk.slice(0,7));touch(add(wk,6).slice(0,7));renderWeek()}toast(n?n+' day(s) marked present':'Nothing to fill — weekdays already filled')};
+addEventListener('keydown',e=>{if(e.altKey&&$('#t-week').classList.contains('on')){if(e.key==='ArrowLeft'){e.preventDefault();$('#wPrev').click()}if(e.key==='ArrowRight'){e.preventDefault();$('#wNext').click()}}});
+
+/* ---------- month ---------- */
+let mo=ymOf(new Date());
+function renderMonth(){const ks=daysOfMonth(mo),t=today(),lead=(parse(ks[0]).getDay()+6)%7;
+  let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="hd">${d}</div>`).join('')+'<div></div>'.repeat(lead);
+  ks.forEach(k=>{const s=stOf(k),hr=hrsOf(k);h+=`<div class="cell st-${s||'N'}${isOff(k)?' off':''}${k===t?' now':''}" data-k="${k}" title="${esc(ST[s].t+(HOL[k]?' — '+HOL[k]:''))}"><span class="n">${+k.slice(8)}</span><span class="m"><span class="c">${ST[s].c}</span><span>${hr?num(hr)+' h':''}</span></span></div>`});
+  $('#cal').innerHTML=h;$('#mPick').value=mo;$('#mTitle').textContent=monthName(mo);$('#mSum').innerHTML=chips(tally(ks));$('#mFind').value=(S.months[mo]||{}).find||''}
+$('#cal').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;wk=monday(parse(c.dataset.k));show('week')});
+$('#mFind').addEventListener('input',e=>{(S.months[mo]||(S.months[mo]={})).find=e.target.value;S.months[mo].u=Date.now();touch(mo)});
+const shiftM=(ym,n)=>{const d=parse(ym+'-01');d.setMonth(d.getMonth()+n);return ymOf(d)};
+$('#mPrev').onclick=()=>{mo=shiftM(mo,-1);renderMonth()};$('#mNext').onclick=()=>{mo=shiftM(mo,1);renderMonth()};
+$('#mPick').onchange=e=>{if(e.target.value){mo=e.target.value;renderMonth()}};
+
+/* ---------- salary ---------- */
+function calc(ym,proj){const P=S.profile,H=hpd(),sal=+P.salary||0,mult=P.mult===''||isNaN(+P.mult)?1:+P.mult,t=today();
+  let W=0,cred=0,ot=0,we=0,unfPast=0,unfFut=0;const c={P:0,H:0,F:0,L:0,R:0,U:0,A:0};
+  daysOfMonth(ym).forEach(k=>{const s=stOf(k),h=hrsOf(k);
+    if(isOff(k)){we+=h;return}
+    W++;
+    if(!s){if(k>t){unfFut++;if(proj)cred+=H}else unfPast++;return}
+    if(c[s]!=null)c[s]++;
+    if(s==='L'||s==='R')cred+=H;else if(s==='P'||s==='H'||s==='F'){cred+=Math.min(h,H);ot+=Math.max(0,h-H)}});
+  const day=W?sal/W:0,hr=day/H,base=cred*hr,ded=sal-base,otPay=P.ot?ot*hr:0,wePay=we*hr*mult;
+  return{sal,W,H,cred,ot,we,mult,day,hr,base,ded,otPay,wePay,net:base+otPay+wePay,unfPast,unfFut,c,proj}}
+function salaryTable(r,ym){return`<table class="t"><tbody>
+<tr><td>Monthly salary / stipend</td><td class="r">${rs(r.sal)}</td></tr>
+<tr><td>Working days in ${monthName(ym)} (Mon–Fri, excluding holidays)</td><td class="r">${r.W}</td></tr>
+<tr><td>Rate per day · per hour</td><td class="r">${rs(r.day)} · ${'₹ '+num(r.hr,2)}</td></tr>
+<tr><td>Hours credited (of ${num(r.W*r.H)} standard; paid leave counts full)</td><td class="r">${num(r.cred)}</td></tr>
+<tr><td>Deduction for ${num(r.W*r.H-r.cred)} hours not worked</td><td class="r minus">− ${rs(r.ded)}</td></tr>
+${S.profile.ot?`<tr><td>Weekday extra hours: ${num(r.ot)} h × hourly rate</td><td class="r plus">+ ${rs(r.otPay)}</td></tr>`:''}
+<tr><td>Sat / Sun / holiday work: ${num(r.we)} h × hourly rate × ${r.mult}</td><td class="r plus">+ ${rs(r.wePay)}</td></tr>
+<tr class="tot"><td>Salary earned (by hours)</td><td class="r">${rs(r.net)}</td></tr></tbody></table>
+<p class="hint">Days: Present ${r.c.P} · Half day ${r.c.H} · Field/WFH ${r.c.F} · Paid leave ${r.c.L} · RH ${r.c.R} · Unpaid leave ${r.c.U} · Absent ${r.c.A}${r.unfPast?` · <b style="color:var(--warn)">${r.unfPast} past weekday(s) not filled — counted as not worked</b>`:''}${r.unfFut?` · ${r.unfFut} upcoming day(s) ${r.proj?'counted as present':'not counted'}`:''}</p>`}
+function renderSalary(){const P=S.profile;$('#sSal').value=P.salary;$('#sHpd').value=P.hpd;$('#sMult').value=P.mult;$('#sOT').checked=!!P.ot;if(!$('#sMonth').value)$('#sMonth').value=mo;
+  renderSalaryOut()}
+['#sMonth','#sProj'].forEach(s=>$(s).addEventListener('change',renderSalary));
+
+/* ---------- profile binding (Settings + Salary inputs share data-p) ---------- */
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.p;if(!k)return;
+  S.profile[k]=e.target.type==='checkbox'?e.target.checked:e.target.value.trim?e.target.value.trim():e.target.value;
+  if(k==='syncUrl'||k==='token'||k==='pin')setDot();touch(['name','email','enrol','lab','guide','guideEmail','hpd'].includes(k)?'profile':null);head();
+  if($('#t-salary').classList.contains('on'))renderSalaryOut()});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.p==='ot'){S.profile.ot=e.target.checked;persist();renderSalaryOut()}});
+function renderSalaryOut(){const ym=$('#sMonth').value||mo,r=calc(ym,$('#sProj').checked);$('#sOut').innerHTML=`<h3>${monthName(ym)}</h3>`+(r.sal?salaryTable(r,ym):'<p class="hint">Enter your monthly salary / stipend on the left.</p>')+'<p class="hint">Indicative calculation for transparency. Official pay follows CSIR / AcSIR / funding-agency rules.</p>'}
+$('#pHol').addEventListener('input',e=>{S.holidays=e.target.value;parseHol();touch('profile')});
+function head(){const P=S.profile;$('#whoName').textContent=P.name||'';$('#sub').textContent='Lab prototype'+(P.lab?' · '+P.lab:'')}
+
+/* ---------- reports ---------- */
+const rPeriod=()=>$('#rType').value==='w'?{w:monday(parse($('#rDate').value||today()))}:{m:$('#rMonth').value||mo};
+function logos(){return''}
+function rows(keys){return keys.map(k=>{const r=S.days[k]||{},s=stOf(k),h=hrsOf(k);return`<tr><td style="white-space:nowrap">${fmtL(k).slice(0,10)}</td><td>${esc(ST[s].t)}${HOL[k]?'<br><small>'+esc(HOL[k])+'</small>':''}</td><td class="r">${h?num(h):''}</td><td class="pre">${esc(r.done||'')}</td><td class="pre">${esc(r.plan||'')}</td></tr>`}).join('')}
+function buildReport(){const P=S.profile,p=rPeriod(),wantSal=$('#rSal').checked;let title,keys,sub,body='',txt=[];
+  if(p.w){keys=weekKeys(p.w);title='Weekly Work Report';sub=`Week ${isoWeek(p.w)} · ${fmtD(p.w)} – ${fmtD(keys[6])} ${parse(keys[6]).getFullYear()}`}
+  else{keys=daysOfMonth(p.m);title='Monthly Work Report';sub=monthName(p.m)}
+  const o=tally(keys);
+  body+=`<table class="t"><thead><tr><th>Date</th><th>Status</th><th class="r">Hours</th><th>Work done</th><th>Plan for next day</th></tr></thead><tbody>${rows(keys)}</tbody></table>`;
+  body+=`<h3>Summary</h3><p>Total ${num(o.tot)} h · Weekday ${num(o.wd)} of ${num(o.exp)} h standard · Sat/Sun/holiday ${num(o.we)} h · Attendance ${num(o.att)} of ${o.work} working days · Paid leave ${o.leave} · Unpaid leave/absent ${o.ul+o.abs}${o.unf?` · Not filled ${o.unf}`:''}</p>`;
+  txt.push(`${title} — ${P.name||''}`,sub,P.lab?`Lab: ${P.lab}`:'','',...keys.map(k=>{const r=S.days[k]||{},h=hrsOf(k);return`${fmtL(k).slice(0,10)} | ${ST[stOf(k)].t} | ${num(h)} h`+(r.done?`\n   Done: ${r.done.replace(/\n/g,'\n         ')}`:'')+(r.plan?`\n   Plan: ${r.plan.replace(/\n/g,'\n         ')}`:'')}),'',`Total ${num(o.tot)} h · Weekday ${num(o.wd)}/${num(o.exp)} h · Weekend/holiday ${num(o.we)} h · Attendance ${num(o.att)}/${o.work} days`);
+  if(p.w){const f=(S.weeks[p.w]||{}).find;body+=`<h3>Weekly findings</h3><p class="pre">${f?esc(f):'—'}</p>`;txt.push('','WEEKLY FINDINGS:',f||'—')}
+  else{const wks=[...new Set(keys.map(k=>monday(parse(k))))].filter(w=>(S.weeks[w]||{}).find);
+    if(wks.length){body+='<h3>Weekly findings</h3>'+wks.map(w=>`<p><b>Week of ${fmtD(w)}:</b></p><p class="pre">${esc(S.weeks[w].find)}</p>`).join('');txt.push('','WEEKLY FINDINGS:',...wks.map(w=>`Week of ${fmtD(w)}: ${S.weeks[w].find}`))}
+    const f=(S.months[p.m]||{}).find;body+=`<h3>Monthly findings</h3><p class="pre">${f?esc(f):'—'}</p>`;txt.push('','MONTHLY FINDINGS:',f||'—');
+    if(wantSal&&+P.salary){const r=calc(p.m,false);body+='<h3>Salary by hours</h3>'+salaryTable(r,p.m);txt.push('',`Salary by hours: ${rs(r.net)} (of ${rs(r.sal)}; deduction ${rs(r.ded)}, weekend/holiday addition ${rs(r.wePay)})`)}}
+  const html=`<div class="rhead">${logos()}<div><h2>${title}</h2><p>${esc(P.name||'(name not set)')}${P.enrol?' · '+esc(P.enrol):''}${P.lab?' · '+esc(P.lab):''}</p><p>${esc(sub)}${P.guide?' · Guide: '+esc(P.guide):''}</p></div></div>${body}
+<div class="sig"><span>Student</span><span>Guide / Supervisor</span></div><p class="hint" style="margin-top:14px">Generated ${fmtL(today())} · Lab Work Log (prototype)</p>`;
+  return{html,text:txt.filter((l,i)=>l!==''||txt[i-1]!=='').join('\n'),subject:`${title} — ${P.name||''} — ${sub}`,keys}}
+function renderReport(){const m=$('#rType').value==='m';$('#rDate').hidden=m;$('#rMonth').hidden=!m;$('#rSal').parentElement.hidden=!m;
+  if(!$('#rDate').value)$('#rDate').value=today();if(!$('#rMonth').value)$('#rMonth').value=mo;$('#rSend').hidden=!S.profile.syncUrl||m;$('#report').innerHTML=buildReport().html}
+['#rType','#rDate','#rMonth','#rSal'].forEach(s=>$(s).addEventListener('change',renderReport));
+$('#rPrint').onclick=()=>print();
+$('#rCopy').onclick=()=>copy(buildReport().text).then(()=>toast('Report text copied'));
+$('#rMail').onclick=()=>{const P=S.profile,r=buildReport();if(!P.guideEmail){toast('Add your guide\'s email in Settings first',1);show('settings');return}
+  let b=r.text;const long=b.length>1700;if(long){copy(b);b=b.slice(0,1500)+'\n…\n(Full report copied to clipboard — paste it here, or attach the PDF.)'}
+  location.href=`mailto:${encodeURIComponent(P.guideEmail)}?${P.email?'cc='+encodeURIComponent(P.email)+'&':''}subject=${encodeURIComponent(r.subject)}&body=${encodeURIComponent(b)}`;
+  if(long)toast('Long report: full text copied — paste into the email')};
+$('#rSend').onclick=async()=>{const w=rPeriod().w;try{await sync(true);const r=await api({a:'mailWeek',week:w});if(!r.ok)throw r.err;toast('Sent to '+r.to)}catch(e){toast('Could not send: '+e,1)}};
+$('#rCsv').onclick=()=>{const r=buildReport();dl(csv(r.keys),`worklog_${(S.profile.name||'me').replace(/\W+/g,'_')}_${r.keys[0]}_to_${r.keys[r.keys.length-1]}.csv`,'text/csv')};
+function csv(keys){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  return'﻿'+[['Date','Day','Status','Hours','Done today','Plan for tomorrow','Weekly findings (on Mondays)']].concat(keys.map(k=>{const r=S.days[k]||{};return[k,DN[parse(k).getDay()],ST[stOf(k)].t,hrsOf(k),r.done||'',r.plan||'',parse(k).getDay()===1?(S.weeks[k]||{}).find||'':'']})).map(r=>r.map(q).join(',')).join('\r\n')}
+
+/* ---------- data tools ---------- */
+function dl(content,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function copy(t){if(navigator.clipboard&&isSecureContext)return navigator.clipboard.writeText(t);const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();return Promise.resolve()}
+function merge(inc){let n=0;['days','weeks','months'].forEach(g=>{const src=inc[g]||{};Object.keys(src).forEach(k=>{const a=S[g][k],b=src[k];if(b&&(!a||(b.u||0)>(a.u||0))){S[g][k]=b;n++}})});return n}
+$('#dBackup').onclick=()=>{const c=Object.assign({},S,{dirty:undefined,profile:Object.assign({},S.profile,{token:'',pin:''}),app:'csio-worklog',v:1});dl(JSON.stringify(c),`worklog_backup_${today()}.json`,'application/json')};
+$('#dRestoreBtn').onclick=()=>$('#dRestore').click();
+$('#dRestore').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d.days)throw 0;const n=merge(d);
+  Object.keys(d.profile||{}).forEach(k=>{if(!S.profile[k]&&d.profile[k])S.profile[k]=d.profile[k]});if(!S.holidays&&d.holidays)S.holidays=d.holidays;
+  Object.keys(S.days).forEach(k=>S.dirty[k.slice(0,7)]=1);persist();boot();toast(n+' records restored')}).catch(()=>toast('That file is not a Work Log backup',1));e.target.value=''};
+$('#dCsv').onclick=()=>{const ks=Object.keys(S.days).sort();if(!ks.length)return toast('No entries yet');const all=[];for(let k=ks[0];k<=ks[ks.length-1];k=add(k,1))all.push(k);dl(csv(all),`worklog_all_${today()}.csv`,'text/csv')};
+$('#dWipe').onclick=()=>{if(prompt('This erases every entry on this computer. Type ERASE to confirm.')==='ERASE'){localStorage.removeItem(KEY);S=load();boot();toast('All local data erased')}};
+
+/* ---------- lab server sync (Google Apps Script) ---------- */
+let syncT=0,busy=false;
+const canSync=()=>{const P=S.profile;return/^https:\/\//.test(P.syncUrl||'')&&P.token&&P.pin&&P.email};
+function setDot(st,msg){const d=$('#syncDot');if(!canSync()){d.className='dot';d.title='Saved on this computer only';return}
+  st=st||(Object.keys(S.dirty).length?'busy':'ok');d.className='dot '+st;d.title=msg||(st==='ok'?'Synced with lab server':st==='busy'?'Changes waiting to sync':'Sync problem')}
+function schedSync(){setDot();if(!canSync())return;clearTimeout(syncT);syncT=setTimeout(()=>sync().catch(()=>{}),4000)}
+async function api(body){const P=S.profile,pub={name:P.name,email:P.email.toLowerCase(),enrol:P.enrol,lab:P.lab,guide:P.guide,guideEmail:P.guideEmail,hpd:hpd()};
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);
+  try{const r=await fetch(P.syncUrl,{method:'POST',body:JSON.stringify(Object.assign({token:P.token,pin:P.pin,profile:pub},body)),signal:ctl.signal});return await r.json()}
+  catch(e){return{ok:false,err:navigator.onLine?'server not reachable':'offline'}}finally{clearTimeout(tm)}}
+function blob(m){const o={days:{},weeks:{},month:S.months[m]||null,holidays:S.holidays};Object.keys(S.days).forEach(k=>{if(k.startsWith(m))o.days[k]=S.days[k]});Object.keys(S.weeks).forEach(k=>{if(k.startsWith(m))o.weeks[k]=S.weeks[k]});return o}
+async function sync(force){if(!canSync()||busy)return;const ms=Object.keys(S.dirty).filter(m=>m!=='profile');if(!ms.length&&!S.dirty.profile&&!force){setDot();return}
+  busy=true;setDot('busy');try{const r=await api({a:'push',months:ms.map(m=>({ym:m,data:blob(m)}))});if(!r.ok)throw r.err;
+    S.dirty={};S.synced=Date.now();persist();setDot('ok','Synced '+new Date().toLocaleTimeString())}
+  catch(e){setDot('err','Not synced: '+e+' — will retry');throw e}finally{busy=false}}
+$('#sTest').onclick=async()=>{const m=$('#sMsg');if(!canSync()){m.textContent='Fill your email (Profile), server URL, lab key and PIN.';return}m.textContent='Checking…';const r=await api({a:'ping'});m.textContent=r.ok?'✓ Connected as '+r.name+'. Weekly reports will reach '+(S.profile.guideEmail||'your guide (add email)')+'.':'✗ '+r.err;setDot(r.ok?null:'err')};
+$('#sSync').onclick=()=>{Object.keys(S.days).forEach(k=>S.dirty[k.slice(0,7)]=1);Object.keys(S.weeks).forEach(k=>S.dirty[k.slice(0,7)]=1);Object.keys(S.months).forEach(k=>S.dirty[k]=1);
+  sync(true).then(()=>{$('#sMsg').textContent='✓ Everything synced';}).catch(e=>{$('#sMsg').textContent='✗ '+e})};
+$('#sPull').onclick=async()=>{$('#sMsg').textContent='Downloading…';const r=await api({a:'pull'});if(!r.ok){$('#sMsg').textContent='✗ '+r.err;return}
+  let n=0;(r.months||[]).forEach(x=>{const d=x.data||{};n+=merge({days:d.days,weeks:d.weeks,months:d.month?{[x.ym]:d.month}:{}});if(!S.holidays&&d.holidays)S.holidays=d.holidays});
+  persist();boot();$('#sMsg').textContent='✓ '+n+' records restored from server'};
+addEventListener('online',()=>schedSync());setInterval(()=>{if(Object.keys(S.dirty).length)sync().catch(()=>{})},120000);
+
+/* ---------- shell ---------- */
+let tT=0;function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(tT);tT=setTimeout(()=>t.className='',3200)}
+function show(t){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+  ({week:renderWeek,month:renderMonth,salary:renderSalary,reports:renderReport,settings:renderSettings})[t]()}
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function renderSettings(){$$('#t-settings [data-p]').forEach(i=>{i.value=S.profile[i.dataset.p]??''});$('#pHol').value=S.holidays||'';$('#welcome').hidden=!!S.profile.name}
+const legend=ORDER.map(o=>`<span class="st-${o||'N'}"><i></i>${ST[o].t.replace('— not filled —','Not filled')}</span>`).join('');
+$$('[data-legend]').forEach(e=>e.innerHTML=legend);
+if('serviceWorker'in navigator&&/^https:|^http:\/\/localhost/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('#demoBtn').onclick=()=>{const P=S.profile;Object.assign(P,{name:'Demo Student',email:'demo@example.org',lab:'Sample Lab',guide:'Dr. Guide',guideEmail:'guide@example.org',salary:'37000'});
+  const w0=monday(new Date()),t=today(),W=[['P',8,'Literature review on topic, made notes','Set up instrument for first test'],['P',9,'Instrument set-up and calibration','Run first test on sample A'],['H',4,'Ran test on sample A (half day — seminar)','Repeat test, check repeatability'],['P',8,'Repeated test, results consistent','Analyse data in Python'],['F',8,'Attended conference / training','Write weekly summary']];
+  [-7,0].forEach(o=>{const m=add(w0,o);W.forEach((x,i)=>{const k=add(m,i);if(k>t)return;S.days[k]={s:x[0],h:x[1],done:x[2],plan:x[3],u:Date.now()}});
+    if(add(m,5)<=t)S.days[add(m,5)]={s:'O',h:4,done:'Came in Saturday to finish a long measurement',plan:'',u:Date.now()};
+    S.weeks[m]={find:'Measurements are repeatable within 2%. Next: test two more samples and compare.',u:Date.now()}});
+  S.holidays=S.holidays||'';persist();boot();toast('Sample data loaded — see Week, Month, Salary and Reports')};
+function boot(){parseHol();head();setDot();show(S.profile.name?'week':'settings');if(canSync()&&Object.keys(S.dirty).length)schedSync()}
+boot();
+})();
+</script>
+</body>
+</html>
